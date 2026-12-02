@@ -1,22 +1,44 @@
 {
  "last_eval": {
-  "EUR/USD": 29936640,
-  "GBP/USD": 29936640,
-  "USD/CHF": 29936640,
-  "USD/JPY": 29936640,
-  "EUR/JPY": 29936640,
-  "NZD/USD": 29936640,
-  "EUR/CHF": 29936640
+  "EUR/USD": 29936760,
+  "GBP/USD": 29936760,
+  "USD/CHF": 29936760,
+  "USD/JPY": 29936760,
+  "EUR/JPY": 29936760,
+  "NZD/USD": 29936760,
+  "EUR/CHF": 29936760
  },
- "open": {},
+ "open": {
+  "EUR/CHF": {
+   "pair": "EUR/CHF",
+   "side": "SELL",
+   "strategy": "eurchf_stoch",
+   "signal_time": 29936760,
+   "opened_time": 29936782,
+   "entry": 0.92143,
+   "sl": 0.92358,
+   "tp": 0.92089,
+   "sl_pips": 21.5,
+   "tp_pips": 5.4,
+   "spread": 0.00018,
+   "comm_pips": 0.8488400000000001,
+   "hold_bars": 864,
+   "stepped": 0,
+   "status": "OPEN",
+   "id": "29936760-EURCHF",
+   "next_t": 29936780,
+   "lots": 0.03,
+   "test": true
+  }
+ },
  "credits": {
-  "2026-12-02": 7
+  "2026-12-02": 14
  },
  "test_state": {},
  "rates": {
-  "EUR": 1.08625,
-  "GBP": 1.30249,
-  "CHF": 1.177523432716311,
-  "JPY": 0.006196543964355496
+  "EUR": 1.08557,
+  "GBP": 1.30262,
+  "CHF": 1.1780783186466235,
+  "JPY": 0.006212591269954921
  }
 }

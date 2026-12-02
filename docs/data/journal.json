@@ -1,1 +1,18 @@
-[]
+[
+ {
+  "id": "29936760-EURCHF",
+  "pair": "EUR/CHF",
+  "side": "SELL",
+  "strategy": "EUR/CHF stoch reversal (TEST)",
+  "test": true,
+  "signal_time": 29936760,
+  "opened_time": 29936782,
+  "entry": 0.92143,
+  "sl": 0.92358,
+  "tp": 0.92089,
+  "sl_pips": 21.5,
+  "tp_pips": 5.4,
+  "lots": 0.03,
+  "status": "OPEN"
+ }
+]
