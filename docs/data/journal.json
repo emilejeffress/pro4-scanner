@@ -13,6 +13,11 @@
   "sl_pips": 21.5,
   "tp_pips": 5.4,
   "lots": 0.03,
-  "status": "OPEN"
+  "status": "TP",
+  "exit": 0.92089,
+  "exit_time": 29936935,
+  "pips": 4.6,
+  "R": 0.212,
+  "usd": 1.61
  }
 ]
