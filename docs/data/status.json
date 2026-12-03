@@ -1,18 +1,18 @@
 {
- "last_run": 29937986,
- "last_run_text": "2026-12-03 06:26 NY",
- "credits_today": 0,
+ "last_run": 29938098,
+ "last_run_text": "2026-12-03 08:18 NY",
+ "credits_today": 7,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.0,
-   "price": 1.08386,
-   "bar_time": 29937025,
-   "note": "Outside session",
+   "price": 1.08266,
+   "bar_time": 29938095,
+   "note": "",
    "eval": {
-    "close_time": 29937000,
-    "h1_start": 29936940,
+    "close_time": 29938080,
+    "h1_start": 29938020,
     "buy": [
      true,
      false,
@@ -38,9 +38,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 12.757142857143164,
-    "rsi2": 20.6,
-    "adx": 28.4,
+    "atr_pips": 10.500000000000428,
+    "rsi2": 90.4,
+    "adx": 33.8,
     "trend": "down"
    }
   },
@@ -48,23 +48,23 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.30149,
-   "bar_time": 29937025,
-   "note": "Outside session",
+   "price": 1.2982,
+   "bar_time": 29938095,
+   "note": "",
    "eval": {
-    "close_time": 29937000,
-    "h1_start": 29936940,
+    "close_time": 29938080,
+    "h1_start": 29938020,
     "buy": [
      true,
      false,
      false,
-     false
+     true
     ],
     "sell": [
      true,
      true,
-     false,
-     false
+     true,
+     true
     ],
     "buy_labels": [
      "Hourly close in session",
@@ -78,10 +78,10 @@
      "RSI(2) > 95",
      "ADX > 25"
     ],
-    "signal": null,
-    "atr_pips": 12.885714285714325,
-    "rsi2": 35.0,
-    "adx": 20.3,
+    "signal": "SELL",
+    "atr_pips": 13.949999999999715,
+    "rsi2": 95.4,
+    "adx": 32.6,
     "trend": "down"
    }
   },
@@ -89,23 +89,23 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.8494,
-   "bar_time": 29937025,
-   "note": "Outside session",
+   "price": 0.84834,
+   "bar_time": 29938095,
+   "note": "",
    "eval": {
-    "close_time": 29937000,
-    "h1_start": 29936940,
+    "close_time": 29938080,
+    "h1_start": 29938020,
     "buy": [
      true,
      true,
      false,
-     true
+     false
     ],
     "sell": [
      true,
      false,
      false,
-     true
+     false
     ],
     "buy_labels": [
      "Hourly close in session",
@@ -120,9 +120,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 12.92857142857159,
-    "rsi2": 55.1,
-    "adx": 29.3,
+    "atr_pips": 13.999999999999964,
+    "rsi2": 11.0,
+    "adx": 24.2,
     "trend": "up"
    }
   },
@@ -130,23 +130,23 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.3,
-   "price": 160.78989,
-   "bar_time": 29937025,
-   "note": "Outside session",
+   "price": 160.38111,
+   "bar_time": 29938095,
+   "note": "",
    "eval": {
-    "close_time": 29937000,
-    "h1_start": 29936940,
+    "close_time": 29938080,
+    "h1_start": 29938020,
     "buy": [
      true,
      true,
      false,
-     true
+     false
     ],
     "sell": [
      true,
      false,
      false,
-     true
+     false
     ],
     "buy_labels": [
      "Hourly close in session",
@@ -161,9 +161,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 21.575714285714703,
-    "rsi2": 25.6,
-    "adx": 29.6,
+    "atr_pips": 20.805142857142908,
+    "rsi2": 12.6,
+    "adx": 22.8,
     "trend": "up"
    }
   },
@@ -171,23 +171,23 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 174.27499,
-   "bar_time": 29937025,
-   "note": "Outside session",
+   "price": 173.64408,
+   "bar_time": 29938095,
+   "note": "",
    "eval": {
-    "close_time": 29937000,
-    "h1_start": 29936940,
+    "close_time": 29938080,
+    "h1_start": 29938020,
     "buy": [
      true,
      false,
-     true,
-     false
+     false,
+     true
     ],
     "sell": [
      true,
      true,
      false,
-     false
+     true
     ],
     "buy_labels": [
      "Hourly close in session",
@@ -202,9 +202,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 26.711142857143145,
-    "rsi2": 1.7,
-    "adx": 20.6,
+    "atr_pips": 22.206500000000265,
+    "rsi2": 16.0,
+    "adx": 25.9,
     "trend": "down"
    }
   },
@@ -212,18 +212,18 @@
    "strategy": "NZD dip-buy (TEST)",
    "test": true,
    "spread": 1.6,
-   "price": 0.54281,
-   "bar_time": 29937025,
-   "note": "Outside session",
+   "price": 0.54023,
+   "bar_time": 29938095,
+   "note": "",
    "eval": {
-    "close_time": 29937000,
-    "h1_start": 29936940,
+    "close_time": 29938080,
+    "h1_start": 29938020,
     "buy": [
      true,
      false,
      false,
      false,
-     false
+     true
     ],
     "sell": [
      true,
@@ -247,9 +247,9 @@
      "Bearish 5-min candle"
     ],
     "signal": null,
-    "atr_pips": 7.407142857142691,
-    "rsi2": 47.6,
-    "stoch": 56.1,
+    "atr_pips": 8.62142857142851,
+    "rsi2": 57.0,
+    "stoch": 31.2,
     "trend": "down"
    }
   },
@@ -257,23 +257,23 @@
    "strategy": "EUR/CHF stoch reversal (TEST)",
    "test": true,
    "spread": 1.8,
-   "price": 0.92063,
-   "bar_time": 29937025,
-   "note": "Outside session",
+   "price": 0.91848,
+   "bar_time": 29938095,
+   "note": "",
    "eval": {
-    "close_time": 29937000,
-    "h1_start": 29936940,
+    "close_time": 29938080,
+    "h1_start": 29938020,
     "buy": [
      true,
+     true,
      false,
-     false,
-     true
+     false
     ],
     "sell": [
      true,
      false,
      false,
-     true
+     false
     ],
     "buy_labels": [
      "Hourly close in session",
@@ -288,15 +288,16 @@
      "Bollinger width top 30%"
     ],
     "signal": null,
-    "atr_pips": 11.514285714285652,
-    "stoch_k": 51.0,
-    "adx": 24.3,
-    "bb_width_rank": 71.7
+    "atr_pips": 10.707142857142898,
+    "stoch_k": 18.2,
+    "adx": 20.1,
+    "bb_width_rank": 69.7
    }
   }
  },
  "open": {},
  "log": [
+  "2026-12-03 08:18 GBP/USD: SELL skipped (target too small)",
   "2026-12-02 14:29 EUR/CHF: closed TP +4.6p",
   "2026-12-02 10:22 EUR/CHF: SELL opened @ 0.92143",
   "2026-11-27 08:10 GBP/USD: data error HTTP Error 429: Too Many Requests",
