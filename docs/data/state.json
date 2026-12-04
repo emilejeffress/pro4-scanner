@@ -1,22 +1,65 @@
 {
  "last_eval": {
-  "EUR/USD": 29939520,
-  "GBP/USD": 29939520,
-  "USD/CHF": 29939520,
-  "USD/JPY": 29939520,
-  "EUR/JPY": 29939520,
-  "NZD/USD": 29939520,
-  "EUR/CHF": 29939520
+  "EUR/USD": 29939700,
+  "GBP/USD": 29939700,
+  "USD/CHF": 29939700,
+  "USD/JPY": 29939700,
+  "EUR/JPY": 29939700,
+  "NZD/USD": 29939700,
+  "EUR/CHF": 29939700
  },
- "open": {},
+ "open": {
+  "EUR/USD": {
+   "pair": "EUR/USD",
+   "side": "SELL",
+   "strategy": "connors",
+   "signal_time": 29939700,
+   "opened_time": 29939744,
+   "entry": 1.08374,
+   "sl": 1.0867499999999999,
+   "tp": 1.08269,
+   "sl_pips": 30.1,
+   "tp_pips": 10.5,
+   "spread": 0.0001,
+   "comm_pips": 1.0,
+   "hold_bars": null,
+   "stepped": 0,
+   "status": "OPEN",
+   "id": "29939700-EURUSD",
+   "next_t": 29939740,
+   "lots": 0.03,
+   "test": false
+  },
+  "GBP/USD": {
+   "pair": "GBP/USD",
+   "side": "SELL",
+   "strategy": "connors",
+   "signal_time": 29939700,
+   "opened_time": 29939744,
+   "entry": 1.29964,
+   "sl": 1.30337,
+   "tp": 1.29815,
+   "sl_pips": 37.3,
+   "tp_pips": 14.9,
+   "spread": 0.00014,
+   "comm_pips": 1.0,
+   "hold_bars": null,
+   "stepped": 0,
+   "status": "OPEN",
+   "id": "29939700-GBPUSD",
+   "next_t": 29939740,
+   "lots": 0.03,
+   "test": false
+  }
+ },
  "credits": {
-  "2026-12-04": 14
+  "2026-12-04": 21
  },
  "test_state": {},
  "rates": {
-  "EUR": 1.08024,
-  "GBP": 1.2952,
-  "CHF": 1.171056175564742,
-  "JPY": 0.00620840947688873
+  "EUR": 1.08374,
+  "GBP": 1.29964,
+  "CHF": 1.1745774457638865,
+  "JPY": 0.006226279819599768
  }
 }
