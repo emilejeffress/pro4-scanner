@@ -26,7 +26,7 @@
    "stepped": 0,
    "status": "OPEN",
    "id": "29939700-EURUSD",
-   "next_t": 29939740,
+   "next_t": 29939805,
    "lots": 0.03,
    "test": false
   },
@@ -47,18 +47,18 @@
    "stepped": 0,
    "status": "OPEN",
    "id": "29939700-GBPUSD",
-   "next_t": 29939740,
+   "next_t": 29939805,
    "lots": 0.03,
    "test": false
   }
  },
  "credits": {
-  "2026-12-04": 21
+  "2026-12-04": 23
  },
  "test_state": {},
  "rates": {
-  "EUR": 1.08374,
-  "GBP": 1.29964,
+  "EUR": 1.08304,
+  "GBP": 1.29958,
   "CHF": 1.1745774457638865,
   "JPY": 0.006226279819599768
  }
