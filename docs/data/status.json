@@ -1,7 +1,7 @@
 {
- "last_run": 29940050,
- "last_run_text": "2026-12-04 16:50 NY",
- "credits_today": 28,
+ "last_run": 29940118,
+ "last_run_text": "2026-12-04 17:58 NY",
+ "credits_today": 29,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
@@ -48,12 +48,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.29889,
-   "bar_time": 29940050,
+   "price": 1.29886,
+   "bar_time": 29940060,
    "note": "",
    "eval": {
-    "close_time": 29940000,
-    "h1_start": 29939940,
+    "close_time": 29940060,
+    "h1_start": 29940000,
     "buy": [
      false,
      false,
@@ -79,9 +79,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 18.235714285714003,
-    "rsi2": 18.4,
-    "adx": 34.4,
+    "atr_pips": 17.81428571428521,
+    "rsi2": 12.3,
+    "adx": 33.6,
     "trend": "down"
    }
   },
@@ -313,7 +313,7 @@
    "stepped": 0,
    "status": "OPEN",
    "id": "29939700-GBPUSD",
-   "next_t": 29940050,
+   "next_t": 29940060,
    "lots": 0.03,
    "test": false
   }
