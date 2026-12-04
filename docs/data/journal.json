@@ -29,7 +29,12 @@
   "sl_pips": 30.1,
   "tp_pips": 10.5,
   "lots": 0.03,
-  "status": "OPEN"
+  "status": "TP",
+  "exit": 1.08269,
+  "exit_time": 29939845,
+  "pips": 9.5,
+  "R": 0.316,
+  "usd": 2.85
  },
  {
   "id": "29936760-EURCHF",

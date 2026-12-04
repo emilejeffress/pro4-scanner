@@ -9,27 +9,6 @@
   "EUR/CHF": 29939700
  },
  "open": {
-  "EUR/USD": {
-   "pair": "EUR/USD",
-   "side": "SELL",
-   "strategy": "connors",
-   "signal_time": 29939700,
-   "opened_time": 29939744,
-   "entry": 1.08374,
-   "sl": 1.0867499999999999,
-   "tp": 1.08269,
-   "sl_pips": 30.1,
-   "tp_pips": 10.5,
-   "spread": 0.0001,
-   "comm_pips": 1.0,
-   "hold_bars": null,
-   "stepped": 0,
-   "status": "OPEN",
-   "id": "29939700-EURUSD",
-   "next_t": 29939805,
-   "lots": 0.03,
-   "test": false
-  },
   "GBP/USD": {
    "pair": "GBP/USD",
    "side": "SELL",
@@ -47,18 +26,18 @@
    "stepped": 0,
    "status": "OPEN",
    "id": "29939700-GBPUSD",
-   "next_t": 29939805,
+   "next_t": 29939865,
    "lots": 0.03,
    "test": false
   }
  },
  "credits": {
-  "2026-12-04": 23
+  "2026-12-04": 25
  },
  "test_state": {},
  "rates": {
-  "EUR": 1.08304,
-  "GBP": 1.29958,
+  "EUR": 1.08285,
+  "GBP": 1.29937,
   "CHF": 1.1745774457638865,
   "JPY": 0.006226279819599768
  }

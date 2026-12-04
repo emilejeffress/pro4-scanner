@@ -1,18 +1,18 @@
 {
- "last_run": 29939805,
- "last_run_text": "2026-12-04 12:45 NY",
- "credits_today": 23,
+ "last_run": 29939865,
+ "last_run_text": "2026-12-04 13:45 NY",
+ "credits_today": 25,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.0,
-   "price": 1.08304,
-   "bar_time": 29939805,
+   "price": 1.08285,
+   "bar_time": 29939865,
    "note": "",
    "eval": {
-    "close_time": 29939760,
-    "h1_start": 29939700,
+    "close_time": 29939820,
+    "h1_start": 29939760,
     "buy": [
      true,
      false,
@@ -38,9 +38,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 15.214285714285307,
-    "rsi2": 88.8,
-    "adx": 29.6,
+    "atr_pips": 15.657142857142338,
+    "rsi2": 23.1,
+    "adx": 29.8,
     "trend": "down"
    }
   },
@@ -48,12 +48,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.29958,
-   "bar_time": 29939805,
+   "price": 1.29937,
+   "bar_time": 29939865,
    "note": "",
    "eval": {
-    "close_time": 29939760,
-    "h1_start": 29939700,
+    "close_time": 29939820,
+    "h1_start": 29939760,
     "buy": [
      true,
      false,
@@ -63,7 +63,7 @@
     "sell": [
      true,
      true,
-     true,
+     false,
      true
     ],
     "buy_labels": [
@@ -78,10 +78,10 @@
      "RSI(2) > 95",
      "ADX > 25"
     ],
-    "signal": "SELL",
-    "atr_pips": 18.721428571428618,
-    "rsi2": 99.5,
-    "adx": 35.1,
+    "signal": null,
+    "atr_pips": 19.342857142856978,
+    "rsi2": 40.1,
+    "adx": 35.4,
     "trend": "down"
    }
   },
@@ -296,27 +296,6 @@
   }
  },
  "open": {
-  "EUR/USD": {
-   "pair": "EUR/USD",
-   "side": "SELL",
-   "strategy": "connors",
-   "signal_time": 29939700,
-   "opened_time": 29939744,
-   "entry": 1.08374,
-   "sl": 1.0867499999999999,
-   "tp": 1.08269,
-   "sl_pips": 30.1,
-   "tp_pips": 10.5,
-   "spread": 0.0001,
-   "comm_pips": 1.0,
-   "hold_bars": null,
-   "stepped": 0,
-   "status": "OPEN",
-   "id": "29939700-EURUSD",
-   "next_t": 29939805,
-   "lots": 0.03,
-   "test": false
-  },
   "GBP/USD": {
    "pair": "GBP/USD",
    "side": "SELL",
@@ -334,12 +313,13 @@
    "stepped": 0,
    "status": "OPEN",
    "id": "29939700-GBPUSD",
-   "next_t": 29939805,
+   "next_t": 29939865,
    "lots": 0.03,
    "test": false
   }
  },
  "log": [
+  "2026-12-04 13:45 EUR/USD: closed TP +9.5p",
   "2026-12-04 11:44 EUR/USD: SELL opened @ 1.08374",
   "2026-12-04 11:44 GBP/USD: SELL opened @ 1.29964",
   "2026-12-03 08:18 GBP/USD: SELL skipped (target too small)",
