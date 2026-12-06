@@ -1,7 +1,7 @@
 {
- "last_run": 29942276,
- "last_run_text": "2026-12-06 05:56 NY",
- "credits_today": 5,
+ "last_run": 29942992,
+ "last_run_text": "2026-12-06 17:52 NY",
+ "credits_today": 6,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
@@ -48,8 +48,8 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.29886,
-   "bar_time": 29940060,
+   "price": 1.29826,
+   "bar_time": 29942990,
    "note": "",
    "eval": {
     "close_time": 29940060,
@@ -313,7 +313,7 @@
    "stepped": 0,
    "status": "OPEN",
    "id": "29939700-GBPUSD",
-   "next_t": 29940060,
+   "next_t": 29942990,
    "lots": 0.03,
    "test": false
   }
