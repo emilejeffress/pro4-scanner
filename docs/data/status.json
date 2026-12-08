@@ -1,18 +1,18 @@
 {
- "last_run": 29945300,
- "last_run_text": "2026-12-08 08:20 NY",
- "credits_today": 7,
+ "last_run": 29945382,
+ "last_run_text": "2026-12-08 09:42 NY",
+ "credits_today": 14,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.0,
-   "price": 1.08458,
-   "bar_time": 29945300,
+   "price": 1.08648,
+   "bar_time": 29945380,
    "note": "",
    "eval": {
-    "close_time": 29945280,
-    "h1_start": 29945220,
+    "close_time": 29945340,
+    "h1_start": 29945280,
     "buy": [
      true,
      false,
@@ -38,9 +38,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 10.799999999999699,
-    "rsi2": 41.3,
-    "adx": 35.9,
+    "atr_pips": 10.928571428571018,
+    "rsi2": 67.1,
+    "adx": 33.6,
     "trend": "down"
    }
   },
@@ -48,12 +48,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.29914,
-   "bar_time": 29945300,
+   "price": 1.30009,
+   "bar_time": 29945380,
    "note": "",
    "eval": {
-    "close_time": 29945280,
-    "h1_start": 29945220,
+    "close_time": 29945340,
+    "h1_start": 29945280,
     "buy": [
      true,
      false,
@@ -79,9 +79,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 11.978571428571236,
-    "rsi2": 39.3,
-    "adx": 18.6,
+    "atr_pips": 12.099999999999808,
+    "rsi2": 60.7,
+    "adx": 18.4,
     "trend": "down"
    }
   },
@@ -89,12 +89,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.8555,
-   "bar_time": 29945300,
+   "price": 0.85463,
+   "bar_time": 29945380,
    "note": "",
    "eval": {
-    "close_time": 29945280,
-    "h1_start": 29945220,
+    "close_time": 29945340,
+    "h1_start": 29945280,
     "buy": [
      true,
      true,
@@ -120,9 +120,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 10.500000000000192,
-    "rsi2": 73.5,
-    "adx": 19.9,
+    "atr_pips": 10.721428571428707,
+    "rsi2": 36.7,
+    "adx": 18.8,
     "trend": "up"
    }
   },
@@ -130,12 +130,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.3,
-   "price": 160.63863,
-   "bar_time": 29945300,
+   "price": 160.62355,
+   "bar_time": 29945380,
    "note": "",
    "eval": {
-    "close_time": 29945280,
-    "h1_start": 29945220,
+    "close_time": 29945340,
+    "h1_start": 29945280,
     "buy": [
      true,
      true,
@@ -161,9 +161,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 12.954214285714524,
-    "rsi2": 77.6,
-    "adx": 20.5,
+    "atr_pips": 12.951857142857648,
+    "rsi2": 57.7,
+    "adx": 19.1,
     "trend": "up"
    }
   },
@@ -171,21 +171,21 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 174.21971,
-   "bar_time": 29945300,
+   "price": 174.51236,
+   "bar_time": 29945380,
    "note": "",
    "eval": {
-    "close_time": 29945280,
-    "h1_start": 29945220,
+    "close_time": 29945340,
+    "h1_start": 29945280,
     "buy": [
      true,
-     false,
+     true,
      false,
      false
     ],
     "sell": [
      true,
-     true,
+     false,
      false,
      false
     ],
@@ -202,22 +202,22 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 16.491714285714515,
-    "rsi2": 54.1,
-    "adx": 18.7,
-    "trend": "down"
+    "atr_pips": 16.807857142857433,
+    "rsi2": 77.8,
+    "adx": 17.5,
+    "trend": "up"
    }
   },
   "NZD/USD": {
    "strategy": "NZD dip-buy (TEST)",
    "test": true,
    "spread": 1.6,
-   "price": 0.54036,
-   "bar_time": 29945300,
+   "price": 0.54094,
+   "bar_time": 29945380,
    "note": "",
    "eval": {
-    "close_time": 29945280,
-    "h1_start": 29945220,
+    "close_time": 29945340,
+    "h1_start": 29945280,
     "buy": [
      true,
      false,
@@ -247,9 +247,9 @@
      "Bearish 5-min candle"
     ],
     "signal": null,
-    "atr_pips": 7.764285714285747,
-    "rsi2": 54.7,
-    "stoch": 42.9,
+    "atr_pips": 7.900000000000049,
+    "rsi2": 72.5,
+    "stoch": 63.7,
     "trend": "down"
    }
   },
@@ -257,12 +257,12 @@
    "strategy": "EUR/CHF stoch reversal (TEST)",
    "test": true,
    "spread": 1.8,
-   "price": 0.92793,
-   "bar_time": 29945300,
+   "price": 0.92856,
+   "bar_time": 29945380,
    "note": "",
    "eval": {
-    "close_time": 29945280,
-    "h1_start": 29945220,
+    "close_time": 29945340,
+    "h1_start": 29945280,
     "buy": [
      true,
      false,
@@ -288,9 +288,9 @@
      "Bollinger width top 30%"
     ],
     "signal": null,
-    "atr_pips": 6.9785714285713105,
-    "stoch_k": 67.4,
-    "adx": 39.4,
+    "atr_pips": 6.921428571428475,
+    "stoch_k": 77.5,
+    "adx": 40.2,
     "bb_width_rank": 0.0
    }
   }
