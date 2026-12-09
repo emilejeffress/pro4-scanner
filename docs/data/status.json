@@ -1,6 +1,6 @@
 {
- "last_run": 29947163,
- "last_run_text": "2026-12-09 15:23 NY",
+ "last_run": 29947242,
+ "last_run_text": "2026-12-09 16:42 NY",
  "credits_today": 35,
  "pairs": {
   "EUR/USD": {
@@ -9,7 +9,7 @@
    "spread": 1.0,
    "price": 1.08622,
    "bar_time": 29947160,
-   "note": "",
+   "note": "Outside session",
    "eval": {
     "close_time": 29947140,
     "h1_start": 29947080,
@@ -50,7 +50,7 @@
    "spread": 1.4,
    "price": 1.30233,
    "bar_time": 29947160,
-   "note": "",
+   "note": "Outside session",
    "eval": {
     "close_time": 29947140,
     "h1_start": 29947080,
@@ -91,7 +91,7 @@
    "spread": 1.6,
    "price": 0.85585,
    "bar_time": 29947160,
-   "note": "",
+   "note": "Outside session",
    "eval": {
     "close_time": 29947140,
     "h1_start": 29947080,
@@ -132,7 +132,7 @@
    "spread": 1.3,
    "price": 161.28014,
    "bar_time": 29947160,
-   "note": "",
+   "note": "Outside session",
    "eval": {
     "close_time": 29947140,
     "h1_start": 29947080,
@@ -173,7 +173,7 @@
    "spread": 1.6,
    "price": 175.17496,
    "bar_time": 29947160,
-   "note": "",
+   "note": "Outside session",
    "eval": {
     "close_time": 29947140,
     "h1_start": 29947080,
@@ -214,7 +214,7 @@
    "spread": 1.6,
    "price": 0.54157,
    "bar_time": 29947160,
-   "note": "",
+   "note": "Outside session",
    "eval": {
     "close_time": 29947140,
     "h1_start": 29947080,
@@ -259,7 +259,7 @@
    "spread": 1.8,
    "price": 0.92979,
    "bar_time": 29947160,
-   "note": "",
+   "note": "Outside session",
    "eval": {
     "close_time": 29947140,
     "h1_start": 29947080,
