@@ -1,18 +1,18 @@
 {
- "last_run": 29947080,
- "last_run_text": "2026-12-09 14:00 NY",
- "credits_today": 28,
+ "last_run": 29947163,
+ "last_run_text": "2026-12-09 15:23 NY",
+ "credits_today": 35,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.0,
-   "price": 1.0873,
-   "bar_time": 29947080,
+   "price": 1.08622,
+   "bar_time": 29947160,
    "note": "",
    "eval": {
-    "close_time": 29947080,
-    "h1_start": 29947020,
+    "close_time": 29947140,
+    "h1_start": 29947080,
     "buy": [
      true,
      true,
@@ -38,9 +38,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 10.371428571428634,
-    "rsi2": 23.9,
-    "adx": 18.8,
+    "atr_pips": 15.364285714285813,
+    "rsi2": 83.5,
+    "adx": 20.8,
     "trend": "up"
    }
   },
@@ -48,12 +48,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.30413,
-   "bar_time": 29947080,
+   "price": 1.30233,
+   "bar_time": 29947160,
    "note": "",
    "eval": {
-    "close_time": 29947080,
-    "h1_start": 29947020,
+    "close_time": 29947140,
+    "h1_start": 29947080,
     "buy": [
      true,
      true,
@@ -79,9 +79,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 12.84285714285722,
-    "rsi2": 18.7,
-    "adx": 31.5,
+    "atr_pips": 18.271428571428523,
+    "rsi2": 71.4,
+    "adx": 32.0,
     "trend": "up"
    }
   },
@@ -89,12 +89,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.85488,
-   "bar_time": 29947080,
+   "price": 0.85585,
+   "bar_time": 29947160,
    "note": "",
    "eval": {
-    "close_time": 29947080,
-    "h1_start": 29947020,
+    "close_time": 29947140,
+    "h1_start": 29947080,
     "buy": [
      true,
      true,
@@ -120,9 +120,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 10.292857142857168,
-    "rsi2": 81.8,
-    "adx": 11.6,
+    "atr_pips": 14.135714285714345,
+    "rsi2": 22.7,
+    "adx": 14.1,
     "trend": "up"
    }
   },
@@ -130,12 +130,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.3,
-   "price": 161.2698,
-   "bar_time": 29947080,
+   "price": 161.28014,
+   "bar_time": 29947160,
    "note": "",
    "eval": {
-    "close_time": 29947080,
-    "h1_start": 29947020,
+    "close_time": 29947140,
+    "h1_start": 29947080,
     "buy": [
      true,
      true,
@@ -161,9 +161,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 12.85671428571423,
-    "rsi2": 82.6,
-    "adx": 30.7,
+    "atr_pips": 15.64664285714262,
+    "rsi2": 30.0,
+    "adx": 32.4,
     "trend": "up"
    }
   },
@@ -171,12 +171,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 175.34171,
-   "bar_time": 29947080,
+   "price": 175.17496,
+   "bar_time": 29947160,
    "note": "",
    "eval": {
-    "close_time": 29947080,
-    "h1_start": 29947020,
+    "close_time": 29947140,
+    "h1_start": 29947080,
     "buy": [
      true,
      true,
@@ -202,9 +202,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 17.816785714285086,
-    "rsi2": 66.6,
-    "adx": 47.6,
+    "atr_pips": 22.189571428570787,
+    "rsi2": 68.3,
+    "adx": 44.2,
     "trend": "up"
    }
   },
@@ -212,16 +212,16 @@
    "strategy": "NZD dip-buy (TEST)",
    "test": true,
    "spread": 1.6,
-   "price": 0.54279,
-   "bar_time": 29947080,
+   "price": 0.54157,
+   "bar_time": 29947160,
    "note": "",
    "eval": {
-    "close_time": 29947080,
-    "h1_start": 29947020,
+    "close_time": 29947140,
+    "h1_start": 29947080,
     "buy": [
      true,
      true,
-     true,
+     false,
      false,
      true
     ],
@@ -247,9 +247,9 @@
      "Bearish 5-min candle"
     ],
     "signal": null,
-    "atr_pips": 7.78571428571438,
-    "rsi2": 12.3,
-    "stoch": 47.1,
+    "atr_pips": 10.142857142857295,
+    "rsi2": 69.3,
+    "stoch": 80.5,
     "trend": "up"
    }
   },
@@ -257,12 +257,12 @@
    "strategy": "EUR/CHF stoch reversal (TEST)",
    "test": true,
    "spread": 1.8,
-   "price": 0.92955,
-   "bar_time": 29947080,
+   "price": 0.92979,
+   "bar_time": 29947160,
    "note": "",
    "eval": {
-    "close_time": 29947080,
-    "h1_start": 29947020,
+    "close_time": 29947140,
+    "h1_start": 29947080,
     "buy": [
      true,
      false,
@@ -288,9 +288,9 @@
      "Bollinger width top 30%"
     ],
     "signal": null,
-    "atr_pips": 8.68571428571425,
-    "stoch_k": 33.3,
-    "adx": 26.9,
+    "atr_pips": 10.485714285714225,
+    "stoch_k": 33.9,
+    "adx": 27.5,
     "bb_width_rank": 8.1
    }
   }
