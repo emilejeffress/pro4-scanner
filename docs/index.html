@@ -105,7 +105,7 @@ main{max-width:1250px}
 <main>
   <div id="err"></div>
   <section class="view active" id="v-live">
-    <div class="strat"><b>Strategies:</b> Connors RSI-2 (H1) on EUR/USD, GBP/USD, USD/CHF, USD/JPY, EUR/JPY · TEST (paper only): NZD/USD, EUR/CHF · checks each hourly close 07:00–16:00 NY</div>
+    <div class="strat"><b>Strategies:</b> Connors RSI-2 (H1) on EUR/USD, GBP/USD, USD/CHF, NZD/USD (06:00–16:00 NY) and EUR/JPY (07:00–16:00 NY) · TEST (paper only): EUR/CHF</div>
     <h2 id="open" style="margin-top:4px">Open paper trades</h2>
     <div id="openList"></div>
     <h2 id="pairs">Pairs</h2>
@@ -123,10 +123,10 @@ main{max-width:1250px}
   </section>
   <section class="view" id="v-rules">
     <h2>Rules</h2>
-    <details><summary>Connors RSI-2 (EUR/USD, GBP/USD, USD/CHF, USD/JPY, EUR/JPY)</summary>
-    <p>At an hourly close between <b>07:00 and 16:00 NY</b>: <b>BUY</b> when price is above its 200-hour average, RSI(2) is below 5 and ADX is above 25. <b>SELL</b> is the mirror image. TP = 75% of the way to the 5-hour average. SL = 2× hourly ATR. Set both in MT4 and leave the trade alone. Backtest (9 months, after costs): about 86–89% winners.</p></details>
-    <details><summary>NZD/USD · TEST (paper only until it passes)</summary>
-    <p>H1 above the 200-hour average, RSI(2) below 15, Stochastic(14) in the bottom 15%, and a bullish 5-minute candle at the hourly close, NY 07–16. TP = $3 net at 0.03 lot, SL = 4× the TP, close by hand after 24h. SELL is the mirror image.</p></details>
+    <details><summary>Connors RSI-2 (Dec 2026 version)</summary>
+    <p>At an hourly close: <b>BUY</b> when price is above its 200-hour average and RSI(2) is below 2.5. <b>SELL</b> when price is below it and RSI(2) is above 97.5. TP = 60% of the way to the 5-hour average (skip if under 3 pips). Set the TP and SL in MT5 and leave the trade alone.</p>
+    <p><b>EUR/USD, GBP/USD, USD/CHF, NZD/USD:</b> 06:00–16:00 NY, no ADX filter, SL = 4× hourly ATR.<br><b>EUR/JPY:</b> 07:00–16:00 NY, ADX above 25, SL = 3× hourly ATR.</p>
+    <p>Backtest (24 months, after costs): 259 trades, about 2.4 a week, 91% winners, profitable in both the older 15 and newer 9 months. Expect live results to be lower.</p></details>
     <details><summary>EUR/CHF · TEST (paper only until it passes)</summary>
     <p>H1 Stochastic(14,3,3) crosses up below 20 (or down above 80), ADX above 25, and Bollinger width in its top 30%, NY 07–16. TP = 0.5× hourly ATR, SL = 2× ATR, close by hand after 72h.</p></details>
     <details><summary>How TEST pairs pass</summary>

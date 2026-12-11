@@ -149,8 +149,8 @@ code{background:#0b0f14;padding:1px 5px;border-radius:4px}
   <section class="tab" id="tab-backtest">
     <div class="section" style="margin-top:0">1 · Historical data (saved in this browser)</div>
     <div class="flex">
-      <label>History <select id="dlMonths">
-        <option value="3">3 months</option><option value="6">6 months</option><option value="9" selected>9 months</option><option value="12">12 months</option>
+      <label>Download how far back <select id="dlMonths" autocomplete="off">
+        <option value="3">3 months</option><option value="6">6 months</option><option value="9">9 months</option><option value="12">12 months</option><option value="24" selected>24 months</option>
       </select></label>
       <button class="primary" id="dlBtn">Download history</button>
       <button id="updBtn">Update to now</button>
@@ -163,7 +163,10 @@ code{background:#0b0f14;padding:1px 5px;border-radius:4px}
 
     <div class="section">2 · Backtest the current strategy</div>
     <div class="stratbox" id="btStrat"></div>
-    <div class="flex"><button class="primary" id="btRunBtn">Run backtest</button><span class="sub" id="btStatus"></span></div>
+    <div class="flex"><label><b>Test period</b> <select id="btRange" autocomplete="off">
+        <option value="24">Last 24 months</option><option value="12">Last 12 months</option><option value="9">Last 9 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option><option value="all" selected>All saved history</option>
+      </select></label><button class="primary" id="btRunBtn">Run backtest</button><span class="sub" id="btStatus"></span></div>
+    <div class="sub" id="btPeriodNote" style="margin-top:4px"></div>
     <div class="tablewrap" id="btResults"></div>
     <canvas id="btChart" width="1200" height="340"></canvas>
     <div class="sub" id="btChartLegend"></div>
@@ -239,7 +242,7 @@ code{background:#0b0f14;padding:1px 5px;border-radius:4px}
       <label>Model <select id="s_mode"><option value="connors">Connors RSI-2 (H1): passed testing</option><option value="pro4">PRO4 reversal (failed testing; Lab only)</option></select></label>
       <label>Commission per lot, round trip (USD) <input id="s_commission" type="number" step="0.5"></label>
     </div>
-    <div class="section">Connors RSI-2 settings (tested values: 5 · 25 · 07:00-16:00 · 2.0 · 0.75 · 3)</div>
+    <div class="section">Connors RSI-2 settings (tested values: 2.5 · 25 · 07:00-16:00 · 3.0 · 0.6 · 3). These apply to EUR/JPY. EUR/USD, GBP/USD, USD/CHF and NZD/USD use their own: no ADX filter, 06:00-16:00, stop 4× ATR (RSI, target and minimum still come from here).</div>
     <div class="form">
       <label>RSI(2) threshold (buy below, sell above 100−x) <input id="cr_rsi" type="number"></label>
       <label>Min ADX(14) on H1 <input id="cr_adx" type="number"></label>
@@ -299,9 +302,11 @@ code{background:#0b0f14;padding:1px 5px;border-radius:4px}
 
   <!-- HELP -->
   <section class="tab" id="tab-help">
-    <div class="note"><b>Active strategy: Connors RSI-2 on the hourly chart.</b> This is Larry Connors' published pullback system. It buys short, sharp dips in a strong uptrend and sells short spikes in a strong downtrend. A signal needs four things at an hourly close between 07:00 and 16:00 NY: (1) price on the right side of the 200-hour average, (2) RSI(2) below 5 for buys or above 95 for sells, (3) ADX above 25, meaning the trend is strong, and (4) the target being at least 3 pips away. The take-profit is 75% of the way back to the 5-hour average. The stop is 2× the hourly ATR. Set both in MT4 when the alert arrives and leave the trade alone.<br><br>In offline testing on 9 months of data, with spread plus $10/lot commission, it made 67 trades with about 88% winners and +8 pips per trade. It was positive in all 5 time slices and on all 4 pairs. Out of 16 well-known strategies tested, it was the only one that beat random entries. That still isn't a guarantee: it averages about 1.7 trades a week, so paper trade it first.</div>
-    <div class="note"><b>TEST pairs: NZD/USD and EUR/CHF.</b> These two came out of the Nov 26 deep dive. Each passed a check on locked data, but only on 8–9 trades, so they could still be luck. Their alerts say <b>"TEST · paper only"</b>, and every signal is tracked in the journal. Their grade shows <b>T</b> while testing, along with live progress. After <b>15+ live paper trades with 80%+ wins and a profit</b>, it switches to a letter grade (A/B/C), the label changes to <b>PASSED TEST</b>, and you get a phone alert. If one is under 70% wins or losing money after 10+ trades, it shows <b>D · failing</b>, and you should switch it off in Settings. Clearing the journal resets the test.<br>
-    <b>NZD/USD:</b> H1 above the 200-hour average, RSI(2) below 15, Stochastic(14) in the bottom 15%, and a bullish 5-minute candle at the hourly close. TP = $3 net at 0.03 lot, SL = 4× the TP, close by hand after 24h. SELL is the mirror image.<br>
+    <div class="note"><b>Active strategy: Connors RSI-2 on the hourly chart (Dec 2026 version).</b> It buys sharp dips in an uptrend and sells sharp spikes in a downtrend. At an hourly close it needs: (1) price on the right side of the 200-hour average, (2) RSI(2) below 2.5 for buys or above 97.5 for sells, and (3) the target being at least 3 pips away. Take-profit = 60% of the way back to the 5-hour average. Set the TP and SL in MT5 when the alert arrives and leave the trade alone: no breakeven.<br>
+    <b>EUR/USD, GBP/USD, USD/CHF, NZD/USD:</b> 06:00–16:00 NY, no ADX filter, stop 4× hourly ATR.<br>
+    <b>EUR/JPY:</b> 07:00–16:00 NY, ADX above 25, stop 3× hourly ATR.<br><br>
+    In the 24-month backtest (Nov 2024–Nov 2026, spread + $10/lot commission) this made 259 trades, about 2.4 a week, with 91% winners. It was profitable in both the older 15 months and the newer 9 months. $250 at 0.08 lots grew to about $1,150. Most of that came in 2025, and 2026 was slower. The settings were chosen after seeing that data, so expect live results to be lower. Pause if the live win rate is under 75% after 20 trades.</div>
+    <div class="note"><b>TEST pair: EUR/CHF</b> (the NZD/USD dip test was retired: it failed the older data, and NZD/USD now trades Connors). It came out of the Nov 26 deep dive. It passed a check on locked data, but only on 8–9 trades, so it could still be luck. Its alerts say <b>"TEST · paper only"</b>, and every signal is tracked in the journal. Their grade shows <b>T</b> while testing, along with live progress. After <b>15+ live paper trades with 80%+ wins and a profit</b>, it switches to a letter grade (A/B/C), the label changes to <b>PASSED TEST</b>, and you get a phone alert. If one is under 70% wins or losing money after 10+ trades, it shows <b>D · failing</b>, and you should switch it off in Settings. Clearing the journal resets the test.<br>
     <b>EUR/CHF:</b> H1 Stochastic(14,3,3) crosses up below 20 (or down above 80), ADX above 25, and Bollinger width in its top 30%. TP = 0.5× hourly ATR, SL = 2× ATR, close by hand after 72h.</div>
     <div class="note"><b>Order of operations.</b> (1) Paste your Twelve Data key in Settings. (2) Backtest tab: download 6–12 months of history (about 1 credit per 5,000 bars; the download respects the 8-calls-per-minute limit). (3) Run the Strategy Lab. (4) If a version is marked robust, open Details, then press <b>Apply</b>. (5) Run the Backtest so live signals get a grade. (6) Paper trade it for 3–4 weeks before you put money on it.</div>
     <div class="note"><b>Phone alerts (Android).</b> Install <b>ntfy</b> from the Play Store and subscribe to a hard-to-guess topic name. Enter the same name in Settings and press "Send test alert".</div>
@@ -339,27 +344,31 @@ const ORIGINAL_V = {ses:"rules", rsiOS:25, rsiOB:75, bbD:2.2, st:"30", filter:"n
 
 const DEFAULTS = {
   apiKey:"", ntfy:"", sound:true, desktop:true, scanOutside:false, track:true, autoExport:true,
-  balance:1000, risk:4.5, maxLot:10, useFixed:false, fixedLot:0.10,
+  balance:250, risk:4.5, maxLot:10, useFixed:true, fixedLot:0.08,
   beTrigger:5.5, beMult:1.0, beExtra:0, commission:10,
   bbP:20, rsiP:8, atrP:14, stK:8, stD:3, stS:3, adxP:14, emaP:200,
   rollover:"16:00-18:00",
   V: {...ORIGINAL_V},
   mode: "connors",
-  cr: {rsi:5, adx:25, ses:"07:00-16:00", stopAtr:2.0, tpMult:0.75, minTp:3},
+  // Connors V2 (re-tested on 24 months, Dec 2026). Pairs can override any of these with their own "cr" block.
+  cr: {rsi:2.5, adx:25, ses:"07:00-16:00", stopAtr:3.0, tpMult:0.6, minTp:3},
   pairs:{
-    "EUR/USD":{on:true, tp:10.0, sl:9.0,  atr:14, ses:"07:00-11:00", spread:1.0},
-    "GBP/USD":{on:true, tp:12.5, sl:11.0, atr:14, ses:"07:00-11:00", spread:1.4},
-    "USD/CHF":{on:true, tp:8.5,  sl:8.0,  atr:14, ses:"07:00-08:00", spread:1.6},
-    "USD/JPY":{on:true, tp:6.5,  sl:7.0,  atr:14, ses:"21:00-00:00", spread:1.3},
-    // extra pairs: tested 2026-11-26 — only EUR/JPY passed (Connors). The rest stay off: no strategy beat random entries on them.
+    // Group A (6am start, no ADX filter, 4-ATR stop): the 4 pairs that held up in both halves of 24 months
+    "EUR/USD":{on:true, tp:10.0, sl:9.0,  atr:14, ses:"07:00-11:00", spread:1.0, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
+    "GBP/USD":{on:true, tp:12.5, sl:11.0, atr:14, ses:"07:00-11:00", spread:1.4, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
+    "USD/CHF":{on:true, tp:8.5,  sl:8.0,  atr:14, ses:"07:00-08:00", spread:1.6, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
+    "NZD/USD":{on:true, tp:10,   sl:9,    atr:14, ses:"07:00-11:00", spread:1.6, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
+    // Group B (V2: ADX > 25, 7am start, 3-ATR stop)
+    "EUR/JPY":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6},
+    // TEST strategy (paper only)
+    "EUR/CHF":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8, strat:"alt", test:true},
+    // off: lost money in the 24-month test
+    "USD/JPY":{on:false, tp:6.5, sl:7.0, atr:14, ses:"21:00-00:00", spread:1.3},
     "AUD/USD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.2},
-    "NZD/USD":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6, strat:"alt", test:true},   // TEST strategy (paper only)
     "USD/CAD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6},
-    "EUR/JPY":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6},   // passed Connors testing 2026-11-26
     "GBP/JPY":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:2.5},
     "EUR/GBP":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.4},
-    "AUD/JPY":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8},
-    "EUR/CHF":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8, strat:"alt", test:true}    // TEST strategy (paper only)
+    "AUD/JPY":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8}
   }
 };
 
@@ -814,9 +823,11 @@ function buildConnors(m5, pair, S){
   return { pair, pip:pipOf(pair), m5, h1, J, nb, mod,
     sma200: smaArr(c1,200), sma5: smaArr(c1,5), rsi2: rsiW(c1,2), adx: adxW(h1,14), atr: smaArr(Array.from(tr),14) };
 }
+// Connors settings for one pair: the global ones with that pair's own overrides on top
+function crFor(S, pair){ return Object.assign({}, S.cr, (S.pairs[pair] && S.pairs[pair].cr) || {}); }
 function evalConnors(C, i, S, detail){
   const j = C.J[i]; if(j < 1) return detail ? null : 0;
-  const cr = S.cr, b = C.h1[j];
+  const cr = crFor(S, C.pair), b = C.h1[j];
   const s200=C.sma200[j], r=C.rsi2[j], a=C.adx[j], at=C.atr[j];
   if(!(s200===s200 && r===r && a===a && at===at)) return detail ? null : 0;
   const m = C.mod[i];
@@ -831,7 +842,7 @@ function evalConnors(C, i, S, detail){
     buyPct:Math.round(buy.filter(Boolean).length/4*100), sellPct:Math.round(sell.filter(Boolean).length/4*100) };
 }
 function makeConnorsTrade(C, i, side, S){
-  const pair = C.pair, P = S.pairs[pair], pip = C.pip, spr = P.spread*pip, j = C.J[i], cr = S.cr;
+  const pair = C.pair, P = S.pairs[pair], pip = C.pip, spr = P.spread*pip, j = C.J[i], cr = crFor(S, pair);
   const bid = C.m5[i].c, entry = side==="BUY" ? bid + spr : bid;
   const slP = Math.round(Math.max(cr.stopAtr * C.atr[j]/pip, 4)*10)/10;
   const dist = side==="BUY" ? (C.sma5[j] - entry)/pip : (entry - C.sma5[j])/pip;
@@ -855,9 +866,15 @@ function runConnors(C, S){
   }
   return trades;
 }
-const crKey = S => "connors|" + [S.cr.rsi,S.cr.adx,S.cr.ses,S.cr.stopAtr,S.cr.tpMult,S.cr.minTp].join("|");
-const crLabel = S => `Connors RSI-2 (H1) · NY ${S.cr.ses} · RSI2 < ${S.cr.rsi} / > ${100-S.cr.rsi} · ADX > ${S.cr.adx} · trend SMA200 · TP ${S.cr.tpMult}× to 5-SMA · SL ${S.cr.stopAtr}× ATR`;
-if(typeof module !== "undefined") Object.assign(module.exports, {aggregate, smaArr, buildConnors, evalConnors, makeConnorsTrade, runConnors, crKey, crLabel});
+const crKey = S => "connors|" + [S.cr.rsi,S.cr.adx,S.cr.ses,S.cr.stopAtr,S.cr.tpMult,S.cr.minTp].join("|") + "|" +
+  Object.keys(S.pairs).filter(p => S.pairs[p].cr).map(p => p + JSON.stringify(S.pairs[p].cr)).join(",");
+const crText = cr => `NY ${cr.ses} · RSI2 < ${cr.rsi} / > ${100-cr.rsi} · ${cr.adx > 0 ? "ADX > " + cr.adx : "no ADX filter"} · TP ${cr.tpMult}× to 5-SMA · SL ${cr.stopAtr}× ATR`;
+const crLabel = S => {
+  const groups = {};
+  for(const p of Object.keys(S.pairs)){ if(!S.pairs[p].on || S.pairs[p].strat === "alt") continue; const t = crText(crFor(S, p)); (groups[t] ||= []).push(p); }
+  return "Connors RSI-2 (H1) · trend SMA200 · " + Object.entries(groups).map(([t, ps]) => `${ps.join(", ")}: ${t}`).join(" | ");
+};
+if(typeof module !== "undefined") Object.assign(module.exports, {aggregate, smaArr, buildConnors, evalConnors, makeConnorsTrade, runConnors, crKey, crLabel, crFor, crText});
 
 
 // ===================== TEST strategies (paper only) — found in the 2026-11-26 deep dive =====================
@@ -981,6 +998,15 @@ function load(){
   if(!saved.S || !saved.S.mode) S.mode = "connors";
   if(!S.pairsV || S.pairsV < 2){ S.pairs["EUR/JPY"].on = true; S.pairsV = 2; }   // one-time: switch on the newly passed pair
   if(S.pairsV < 3){ for(const p of ["NZD/USD","EUR/CHF"]) Object.assign(S.pairs[p], {on:true, strat:"alt", test:true}); S.pairsV = 3; }   // TEST pairs
+  if(S.pairsV < 4){   // one-time: Dec 2026 setup (24-month re-test)
+    S.cr = deep(DEFAULTS.cr);
+    for(const p of Object.keys(DEFAULTS.pairs)){
+      const D = DEFAULTS.pairs[p], P = S.pairs[p];
+      P.on = D.on; delete P.strat; delete P.test; delete P.cr;
+      if(D.strat) P.strat = D.strat; if(D.test) P.test = D.test; if(D.cr) P.cr = deep(D.cr);
+    }
+    S.useFixed = true; S.fixedLot = 0.08; S.pairsV = 4;
+  }
   state.S = S;
   state.active = saved.active || {};
   state.lastSig = saved.lastSig || {};
@@ -1030,9 +1056,20 @@ const IDB = {
 const packBars = bars => bars.map(b => [b.t,b.o,b.h,b.l,b.c]);
 const unpackBars = a => a.map(x => ({t:x[0],o:x[1],h:x[2],l:x[3],c:x[4]}));
 async function getHistory(pair){ const v = await IDB.get(pair); return v ? unpackBars(v).filter(b => marketOpen(b.t)) : null; }   // weekend quotes removed
+// history cut to the chosen test period (plus 3 weeks of warm-up so the 200-hour average is ready)
+const MONTH_MIN = 30.44*1440;
+async function getHistoryForBT(pair){
+  const bars = await getHistory(pair);
+  if(!bars || !bars.length) return {bars, cutoff:null, short:false};
+  const r = state.S.btRange || "all";
+  if(r === "all") return {bars, cutoff:null, short:false};
+  const cutoff = bars[bars.length-1].t - (+r)*MONTH_MIN;
+  return {bars: bars.filter(b => b.t >= cutoff - 21*1440), cutoff, short: bars[0].t > cutoff + 3*1440};
+}
 async function saveHistory(pair, bars){
   await IDB.put(pair, packBars(bars));
-  state.cacheMeta[pair] = {n:bars.length, from:bars[0].t, to:bars[bars.length-1].t};
+  const fl = state.cacheMeta[pair] && state.cacheMeta[pair].floor;
+  state.cacheMeta[pair] = {n:bars.length, from:bars[0].t, to:bars[bars.length-1].t, ...(fl ? {floor:fl} : {})};
   persist(); renderCacheInfo();
 }
 
@@ -1055,11 +1092,11 @@ async function fetchM5(pair, outputsize, endDate){
 }
 function sesWinFor(pair){
   const V = state.S.V;
-  if(isConnors()) return parseWindow(state.S.cr.ses);
+  if(isConnors()) return parseWindow(crFor(state.S, pair).ses);
   return V.ses === "rules" ? parseWindow(state.S.pairs[pair].ses) : parseWindow(SESSIONS[V.ses].w);
 }
 function creditEstimate(){
-  if(isConnors()) return PAIRS.filter(p => state.S.pairs[p].on).length * (Math.ceil(windowMinutes(parseWindow(state.S.cr.ses))/60) + 1) + 30;
+  if(isConnors()) return PAIRS.filter(p => state.S.pairs[p].on).reduce((s,p) => s + Math.ceil(windowMinutes(sesWinFor(p))/60) + 1, 0) + 30;
   return PAIRS.filter(p => state.S.pairs[p].on).reduce((s,p) => s + Math.ceil(windowMinutes(sesWinFor(p))/5), 0);
 }
 
@@ -1301,7 +1338,7 @@ function renderCards(){
   const est = creditEstimate();
   const credWarn = est > 750 ? ` <span style="color:var(--sell)">⚠ This session setup needs about ${est} credits a day (free limit 800). Turn off a pair or pick a shorter session.</span>` : ` About ${est} credits a day.`;
   $("liveNote").innerHTML = (todo.length ? `<b>To do:</b> ${todo.join(" · ")}.` : isConnors()
-      ? `Checks every pair right after each hourly close during ${S.cr.ses} NY, and every 5 minutes while a paper trade is open. The % shows how many of the 4 conditions are met; a signal fires at 100%.`
+      ? `Checks every pair right after each hourly close during its session (${[...new Set(PAIRS.filter(p => S.pairs[p].on && !isAlt(p)).map(p => crFor(S,p).ses))].join(" or ")} NY), and every 5 minutes while a paper trade is open. The % shows how many of the 4 conditions are met; a signal fires at 100%.`
       : `Checks each pair 15 seconds after every 5-minute close during its session. The % shows how many of the 6 conditions are met; a signal fires at 100%.`) + credWarn;
 }
 function renderLog(){
@@ -1316,26 +1353,43 @@ async function downloadHistory(list){
   if(!state.S.apiKey){ $("dlStatus").textContent = "Add your API key in Settings first."; return; }
   state.dlBusy = true; $("dlBtn").disabled = $("updBtn").disabled = $("dlTestBtn").disabled = true;
   // Twelve Data returns weekend bars too, so a month is about 30.5 days of 5-minute bars
-  const months = +$("dlMonths").value, need = Math.ceil(months*30.5*288), chunks = Math.max(1, Math.ceil(need/5000));
+  // Only the part not already saved is downloaded: pull 24 months once and every shorter period is covered.
+  // Each call returns 5000 bars, about 17 days (Twelve Data includes weekend quotes).
+  const months = +$("dlMonths").value, target = nowNY() - months*MONTH_MIN;
   const pairs = Array.isArray(list) ? list : PAIRS.filter(p => state.S.pairs[p].on);
-  const total = pairs.length*chunks; let done = 0;
+  const plan = [];
+  for(const pair of pairs){
+    const old = await getHistory(pair);
+    const from = old && old.length ? old[0].t : null;
+    const floor = state.cacheMeta[pair] && state.cacheMeta[pair].floor;   // provider has nothing older than this
+    const chunks = from !== null && (from <= target + 2*1440 || (floor && from <= floor + 1440)) ? 0 : Math.ceil(((from ?? nowNY()) - target)/(5000*5)) + 1;
+    plan.push({pair, old, chunks});
+  }
+  const total = plan.reduce((s,p) => s + p.chunks, 0); let done = 0; const notes = [];
+  if(!total){ $("dlStatus").textContent = `Nothing to download: everything available for ${months} months is already saved. Switch the Test period in step 2 instead. Use "Update to now" for the newest bars.`; state.dlBusy = false; $("dlBtn").disabled = $("updBtn").disabled = $("dlTestBtn").disabled = false; return; }
+  const mins = Math.ceil(total*8/60);
   try{
-    for(const pair of pairs){
-      let all = [], end = null;
+    for(const {pair, old, chunks} of plan){
+      if(!chunks){ continue; }
+      let all = old ? old.slice() : [], end = old && old.length ? fmtDT(old[0].t - 5) : null, ran = false;
       for(let c=0;c<chunks;c++){
-        $("dlStatus").textContent = `Downloading ${pair} (${c+1}/${chunks}). Pausing between calls to respect the free 8/min limit…`;
+        $("dlStatus").textContent = `Downloading ${pair} (${c+1}/${chunks}), about ${Math.max(1, Math.ceil((total-done)*8/60))} min left of ${mins}. Leave this tab open…`;
         const bars = await fetchM5(pair, 5000, end);
         done++; $("dlProg").style.width = (done/total*100)+"%";
         if(done < total) await sleep(8000);
-        if(!bars.length) break;
+        if(!bars.length){ ran = true; break; }
         all = bars.concat(all);
         end = fmtDT(bars[0].t - 5);
+        if(bars[0].t <= target) break;
+        await saveHistory(pair, dedupe(all.slice().sort((a,b)=>a.t-b.t)));   // save as we go, so a stop keeps what's done
       }
       all = dedupe(all.sort((a,b)=>a.t-b.t));
       if(all.length) await saveHistory(pair, all);
+      if(ran && all.length){ state.cacheMeta[pair].floor = all[0].t; persist(); }
+      if(ran && all.length && all[0].t > target + 3*1440) notes.push(`${pair}: data provider only goes back to ${fmtDT(all[0].t).slice(0,10)}`);
       renderCacheInfo();
     }
-    $("dlStatus").textContent = "History saved ✓ Now run the Backtest or the Strategy Lab (no extra credits).";
+    $("dlStatus").textContent = "History saved ✓ Pick a Test period and run the Backtest (no extra credits)." + (notes.length ? " Note: " + notes.join(" · ") : "");
   }catch(err){ $("dlStatus").textContent = "Error: " + (err.message||err) + " (wait a minute and press again)"; }
   state.dlBusy = false; $("dlBtn").disabled = $("updBtn").disabled = $("dlTestBtn").disabled = false;
 }
@@ -1361,7 +1415,7 @@ async function updateHistory(){
   state.dlBusy = false; $("dlBtn").disabled = $("updBtn").disabled = false;
 }
 function renderCacheInfo(){
-  const m = state.cacheMeta, rows = PAIRS.filter(p => m[p]).map(p => `${p}: ${m[p].n.toLocaleString()} bars (${fmtDT(m[p].from).slice(0,10)} → ${fmtDT(m[p].to).slice(0,10)})`);
+  const m = state.cacheMeta, rows = PAIRS.filter(p => m[p]).map(p => `${p}: ${((m[p].to - m[p].from)/MONTH_MIN).toFixed(1)} months (${fmtDT(m[p].from).slice(0,10)} → ${fmtDT(m[p].to).slice(0,10)})`);
   $("cacheInfo").textContent = rows.length ? "Saved: " + rows.join(" · ") : "No history saved yet.";
 }
 async function loadFeatures(devs){
@@ -1376,11 +1430,15 @@ async function loadFeatures(devs){
 
 // ---------- backtest ----------
 async function runBacktest(){
+  // read the menu itself (Chrome can restore an old choice after a refresh without telling the page)
+  state.S.btRange = $("btRange").value || "all";
   $("btStatus").textContent = "Running…"; await sleep(20);
-  const feats = {};
+  const feats = {}, cutoffs = {}, shortPairs = [];
   for(const p of PAIRS){
     if(!state.S.pairs[p].on) continue;
-    const bars = await getHistory(p);
+    const {bars, cutoff, short} = await getHistoryForBT(p);
+    if(short) shortPairs.push(p);
+    cutoffs[p] = cutoff;
     if(bars && bars.length > 3000) feats[p] = isAlt(p) ? buildAlt(bars, p, state.S) : isConnors() ? buildConnors(bars, p, state.S) : buildFeatures(bars, p, state.S, [state.S.V.bbD]);
   }
   if(!Object.keys(feats).length){ $("btStatus").textContent = "Download history first (step 1)."; return; }
@@ -1388,22 +1446,28 @@ async function runBacktest(){
   state.bt = {}; state.btCurves = {}; state.btTrades = [];
   for(const p in feats){
     const F = feats[p];
-    const trades = isAlt(p) ? runAlt(F, state.S) : isConnors() ? runConnors(F, state.S) : runStrategy(F, state.S.V, state.S);
-    const sum = summarize(trades, state.S, F.m5[F.m5.length-1].t - F.m5[0].t);
+    const from = Math.max(F.m5[0].t, cutoffs[p] ?? -Infinity), to = F.m5[F.m5.length-1].t;
+    const trades = (isAlt(p) ? runAlt(F, state.S) : isConnors() ? runConnors(F, state.S) : runStrategy(F, state.S.V, state.S)).filter(tr => tr.t >= from);
+    const sum = summarize(trades, state.S, to - from);
     state.btCurves[p] = sum.curve; delete sum.curve;
-    state.bt[p] = {...sum, key: pairKey(p), from:F.m5[0].t, to:F.m5[F.m5.length-1].t};
+    state.bt[p] = {...sum, key: pairKey(p), from, to};
     state.btTrades.push(...trades);
   }
   state.btTrades.sort((a,b) => b.t - a.t);
   persist();
-  $("btStatus").textContent = `Done: ${state.btTrades.length} trades.`;
+  const rl = (state.S.btRange || "all") === "all" ? "all saved history" : `last ${state.S.btRange} months`;
+  $("btStatus").textContent = `Done: ${state.btTrades.length} trades over ${rl}.` + (shortPairs.length ? ` Shorter than the period for: ${shortPairs.join(", ")} (shown with what's saved${shortPairs.every(p => state.cacheMeta[p] && state.cacheMeta[p].floor) ? "; the data provider has nothing older" : "; download 24 months to fill it"}).` : "");
   renderBacktest(); renderTradeList(); renderCards(); renderAccountSim();
 }
 const COLORS = {"EUR/USD":"#4ea1ff","GBP/USD":"#2ecc71","USD/CHF":"#f5b942","USD/JPY":"#c58bff","AUD/USD":"#ff8a65","NZD/USD":"#4dd0e1","USD/CAD":"#e57373","EUR/JPY":"#aed581","GBP/JPY":"#f06292","EUR/GBP":"#90a4ae","AUD/JPY":"#ffd54f","EUR/CHF":"#9575cd"};
 function renderBacktest(){
   $("btStrat").innerHTML = `<b>Current strategy:</b> ${esc(stratLabel())}`;
   const rows = PAIRS.filter(p => currentBT(p)).map(p => [p, currentBT(p)]);
-  if(!rows.length){ $("btResults").innerHTML = `<div class="sub" style="margin-top:8px">No backtest for the current strategy yet.</div>`; drawCurves(); return; }
+  if(!rows.length){ $("btPeriodNote").textContent = ""; $("btResults").innerHTML = `<div class="sub" style="margin-top:8px">No backtest for the current strategy yet.</div>`; drawCurves(); return; }
+  const r0 = state.S.btRange || "all", span = Math.max(...rows.map(([,r]) => (r.to - r.from)/MONTH_MIN));
+  const saved = Math.max(...PAIRS.filter(p => state.cacheMeta[p]).map(p => (state.cacheMeta[p].to - state.cacheMeta[p].from)/MONTH_MIN), 0);
+  $("btPeriodNote").innerHTML = `Showing: <b>${r0 === "all" ? "all saved history" : "last " + r0 + " months"}</b> (${span.toFixed(1)} months of data).` +
+    (r0 !== "all" && +r0 > saved + 0.3 ? ` <span style="color:var(--warn)">You only have ${saved.toFixed(1)} months saved, so every period of ${Math.ceil(saved)} months or more shows the same results.</span>` : "");
   const tot = rows.reduce((a,[,r]) => ({n:a.n+r.trades, tp:a.tp+r.tp, sR:a.sR+r.sumR}), {n:0,tp:0,sR:0});
   $("btResults").innerHTML = `<table><tr><th>Pair</th><th>Period</th><th>Trades</th><th>TP</th><th>SL</th><th>BE</th><th>TP rate</th><th>Needed</th><th>Net pips</th><th>Avg R</th><th>PF</th><th>Max SL streak</th><th>Max DD @${state.S.risk}%</th><th>Return @${state.S.risk}%</th><th>Trades/wk</th><th>Grade</th></tr>
     ${rows.map(([p,r]) => { const g = isAlt(p) ? testGrade(p) : gradeOf(r); return `<tr>
@@ -1596,6 +1660,10 @@ $("startBtn").onclick = () => {
 };
 $("scanNowBtn").onclick = () => { unlockAudio(); scanAll(true); };
 $("dlBtn").onclick = () => downloadHistory();
+$("btRange").onchange = async () => {
+  state.S.btRange = $("btRange").value; persist();
+  if(PAIRS.some(p => state.cacheMeta[p])) await runBacktest();
+};
 $("dlTestBtn").onclick = () => downloadHistory(TEST_PAIRS);
 $("updBtn").onclick = updateHistory;
 $("btRunBtn").onclick = runBacktest;
@@ -1606,13 +1674,15 @@ $("labRunBtn").onclick = runLabUI;
 $("labSort").onchange = $("labMinN").onchange = renderLab;
 $("clearLogBtn").onclick = () => { state.log = []; persist(); renderLog(); };
 $("saveBtn").onclick = () => { const bad = readSettings(); persist(); renderCards(); renderBacktest(); $("saveStatus").textContent = bad.length ? "Saved, but check format: " + bad.join(", ") : "Saved ✓"; };
-$("crResetBtn").onclick = () => { state.S.cr = deep(DEFAULTS.cr); state.S.mode = "connors"; persist(); fillSettings(); renderCards(); $("saveStatus").textContent = "Connors settings reset to the tested values"; };
+$("crResetBtn").onclick = () => { state.S.cr = deep(DEFAULTS.cr); state.S.mode = "connors";
+  for(const p of Object.keys(DEFAULTS.pairs)){ delete state.S.pairs[p].cr; if(DEFAULTS.pairs[p].cr) state.S.pairs[p].cr = deep(DEFAULTS.pairs[p].cr); } persist(); fillSettings(); renderCards(); $("saveStatus").textContent = "Connors settings reset to the tested values"; };
 $("origBtn").onclick = () => { state.S.V = deep(ORIGINAL_V); persist(); fillSettings(); renderCards(); $("saveStatus").textContent = "Strategy reset to original PRO4 rules"; };
 $("resetBtn").onclick = () => { const k = state.S.apiKey, n = state.S.ntfy; state.S = deep(DEFAULTS); state.S.apiKey = k; state.S.ntfy = n; fillSettings(); persist(); renderCards(); $("saveStatus").textContent = "Defaults restored (key & topic kept)"; };
 $("testAlertBtn").onclick = () => { unlockAudio(); readSettings(); persist(); alertAll("BUY", "TEST · BUY EUR/USD @ 1.08500 · Grade ?", "This is a test alert from your PRO4 scanner."); };
 $("banner").onclick = () => $("banner").className = "banner";
 
 load(); fillSettings(); renderCards(); renderLog(); renderBacktest(); renderCacheInfo(); showCredits();
+$("btRange").value = state.S.btRange || "all";
 tick(); setInterval(tick, 5000);
 
 
@@ -1747,7 +1817,7 @@ $("exportBtn").onclick = exportHistory;
 
 // ===================== Connors RSI-2 live scanning =====================
 async function scanPairConnors(pair, force){
-  const S = state.S, now = nowNY(), m = minOfDay(now), w = parseWindow(S.cr.ses);
+  const S = state.S, now = nowNY(), m = minOfDay(now), cr = crFor(S, pair), w = parseWindow(cr.ses);
   const nearHourClose = (m % 60) < 12;
   const inSes = inWindow(minOfDay(now - 12), w) || inWindow(m, w);
   const act = state.active[pair];
@@ -1785,7 +1855,7 @@ async function scanPairConnors(pair, force){
     state.lastSig[pair] = sigBar;
     if(S.track && state.active[pair]){ addLog("INFO", `${pair}: signal ignored (paper trade still open)`, "Rule: one trade per pair at a time."); persist(); return; }
     const tr = makeConnorsTrade(C, iSig, e.buyAll ? "BUY" : "SELL", S);
-    if(!tr){ addLog("INFO", `${pair}: setup skipped`, `Target to the 5-hour average was under ${S.cr.minTp} pips.`); persist(); return; }
+    if(!tr){ addLog("INFO", `${pair}: setup skipped`, `Target to the 5-hour average was under ${cr.minTp} pips.`); persist(); return; }
     if(S.track){ const jid = journalOpen(tr, pair); state.active[pair] = {tr, nextT: sigBar + 5, jid}; }
     persist();
     const ls = lotSize(pair, tr.entry, tr.slP, tr.tpP, S), g = gradeOf(currentBT(pair));
@@ -1805,8 +1875,9 @@ function connorsCard(pair){
   const sig = e ? (e.buyAll ? "sig-buy" : e.sellAll ? "sig-sell" : "") : "";
   const status = s.error ? `<span style="color:var(--sell)">${esc(s.error)}</span>` : s.idle ? s.msg
     : s.updated ? `Hourly bar ${fmtDT(e ? e.h1t : s.barTime).slice(11,16)} · checked ${fmtDT(s.updated).slice(11,16)}` : "Not scanned yet";
-  const lb = ["Session open & hourly bar just closed", "Above 200-hour average (uptrend)", `RSI(2) < ${S.cr.rsi}`, `ADX > ${S.cr.adx} (strong trend)`];
-  const ls = ["Session open & hourly bar just closed", "Below 200-hour average (downtrend)", `RSI(2) > ${100-S.cr.rsi}`, `ADX > ${S.cr.adx} (strong trend)`];
+  const cr = crFor(S, pair), adxTxt = cr.adx > 0 ? `ADX > ${cr.adx} (strong trend)` : "ADX (not used for this pair)";
+  const lb = ["Session open & hourly bar just closed", "Above 200-hour average (uptrend)", `RSI(2) < ${cr.rsi}`, adxTxt];
+  const ls = ["Session open & hourly bar just closed", "Below 200-hour average (downtrend)", `RSI(2) > ${100-cr.rsi}`, adxTxt];
   const stats = e ? `<div class="stats">
       <div class="stat"><b>${e.rsi2.toFixed(1)}</b><span>RSI(2) H1</span></div>
       <div class="stat"><b>${e.adx.toFixed(0)}</b><span>ADX H1</span></div>
@@ -1816,7 +1887,7 @@ function connorsCard(pair){
   const tradeBox = act ? `<div class="trade-box"><div class="row"><b>${act.tr.side} open (paper)</b><button class="small" data-clear="${pair}">Dismiss</button></div>
       entry ${fmtP(pair,act.tr.entry)} · SL ${fmtP(pair,act.tr.sl)} · TP ${fmtP(pair,act.tr.tp)}</div>` : "";
   return `<div class="card ${sig}"><h3><span>${pair}</span><span class="price">${s.price ? fmtP(pair,s.price) : "—"}</span></h3>
-    <div class="sub">Connors RSI-2 · ${S.cr.ses} NY · spread ${P.spread}p + $${S.commission}/lot</div>
+    <div class="sub">Connors RSI-2 · ${cr.ses} NY · ${cr.adx > 0 ? "ADX>" + cr.adx : "no ADX"} · stop ${cr.stopAtr} ATR · spread ${P.spread}p + $${S.commission}/lot</div>
     <div class="sub">${status}</div>${stats}${tradeBox}
     <div class="bt-line"><span class="grade ${g.cls}">${g.g}</span> ${g.text}</div></div>`;
 }

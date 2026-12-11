@@ -1,7 +1,8 @@
 """Strategy logic for the PRO4 cloud scanner. Pure functions, no network.
 
 Strategies
-  connors      Connors RSI-2 (H1): the proven strategy (EUR/USD, GBP/USD, USD/CHF, USD/JPY, EUR/JPY)
+  connors      Connors RSI-2 (H1), Dec 2026 version (EUR/USD, GBP/USD, USD/CHF, NZD/USD, EUR/JPY).
+               A pair can override any "strategy" setting with its own "overrides" block in config.json.
   nzd_dip      NZD/USD TEST strategy (paper only until it passes its live test)
   eurchf_stoch EUR/CHF TEST strategy (paper only until it passes its live test)
 
@@ -12,6 +13,11 @@ import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
 USD_PER = {"USD": 1.0, "JPY": 1 / 157.0, "GBP": 1.32, "CHF": 1 / 0.84, "CAD": 1 / 1.42, "EUR": 1.10, "AUD": 0.66, "NZD": 0.55}
+def st_for(cfg, pair):
+    """The strategy settings for one pair: the shared block plus that pair's overrides."""
+    return dict(cfg["strategy"], **cfg["pairs"].get(pair, {}).get("overrides", {}))
+
+
 STRATEGY_NAMES = {"connors": "Connors RSI-2 (H1)", "nzd_dip": "NZD dip-buy (TEST)", "eurchf_stoch": "EUR/CHF stoch reversal (TEST)"}
 
 
@@ -139,7 +145,7 @@ def build(bars, pair, cfg):
 
 def evaluate(F, i, cfg, strat="connors"):
     """Conditions at the close of 5-minute bar i (using the last closed hourly bar)."""
-    st = cfg["strategy"]; j = int(F["J"][i])
+    st = st_for(cfg, F["pair"]); j = int(F["J"][i])
     if j < 1: return None
     T = int(F["bars"]["t"][i] + 5); m = T % 1440; dow = ((T // 1440) + 4) % 7
     fresh = bool(F["nb"][i]); P = lambda k: float(F[k][j])
@@ -150,8 +156,9 @@ def evaluate(F, i, cfg, strat="connors"):
         L = st["rsi2_threshold"]
         buy = [ses and fresh, vals["close_h1"] > vals["sma_trend"], vals["rsi2"] < L, vals["adx"] > st["min_adx"]]
         sell = [ses and fresh, vals["close_h1"] < vals["sma_trend"], vals["rsi2"] > 100 - L, vals["adx"] > st["min_adx"]]
-        labels = ["Hourly close in session", "Trend (200-hr avg)", f"RSI(2) < {L}", f"ADX > {st['min_adx']}"]
-        slabels = ["Hourly close in session", "Trend (200-hr avg)", f"RSI(2) > {100 - L}", f"ADX > {st['min_adx']}"]
+        adx_lbl = f"ADX > {st['min_adx']}" if st["min_adx"] > 0 else "ADX (not used for this pair)"
+        labels = ["Hourly close in session", "Trend (200-hr avg)", f"RSI(2) < {L}", adx_lbl]
+        slabels = ["Hourly close in session", "Trend (200-hr avg)", f"RSI(2) > {100 - L}", adx_lbl]
         show = dict(rsi2=vals["rsi2"], adx=vals["adx"], trend="up" if vals["close_h1"] > vals["sma_trend"] else "down")
     else:
         ses = (420 <= m < 960) and not (dow == 5 and m >= 900)
@@ -179,7 +186,7 @@ def evaluate(F, i, cfg, strat="connors"):
 
 
 def make_trade(F, i, side, entry_bid, cfg, now_t, strat="connors", rates=None):
-    st = cfg["strategy"]; pair = F["pair"]; p = F["pip"]; j = int(F["J"][i])
+    pair = F["pair"]; st = st_for(cfg, pair); p = F["pip"]; j = int(F["J"][i])
     spr = cfg["pairs"][pair]["spread_pips"] * p
     entry = entry_bid + spr if side == "BUY" else entry_bid
     pv = pip_value_per_lot(pair, entry_bid, rates)

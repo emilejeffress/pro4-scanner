@@ -80,7 +80,7 @@ def run(now=None, fetch=None, notify=None, quiet=False):
     for pair, pc in cfg["pairs"].items():
         if not pc.get("on"): continue
         strat = pc.get("strategy", "connors"); test = bool(pc.get("test"))
-        ses = S.parse_window(st["session_ny"] if strat == "connors" else "07:00-16:00")
+        ses = S.parse_window(S.st_for(cfg, pair)["session_ny"] if strat == "connors" else "07:00-16:00")
         info = dict(strategy=S.STRATEGY_NAMES[strat], test=test, spread=pc["spread_pips"])
         open_tr = state["open"].get(pair)
         needs_eval = (state["last_eval"].get(pair, 0) < last_h1_close and S.in_window(last_h1_close % 1440, ses)

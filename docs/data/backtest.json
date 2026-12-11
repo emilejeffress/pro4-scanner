@@ -1,46 +1,46 @@
 {
- "as_of": "2026-11-26",
- "note": "9 months of 5-minute data, after spread + $10/lot commission",
+ "as_of": "2026-12-11",
+ "note": "24 months of 5-minute data (Nov 2024-Nov 2026), after spread + $10/lot commission",
  "pairs": {
   "EUR/USD": {
-   "grade": "B",
-   "trades": 14,
-   "tp_rate": 85.7,
-   "range": "60\u201396%",
-   "need": 67.2,
-   "avgR": 0.23
+   "grade": "C",
+   "trades": 58,
+   "tp_rate": 87.9,
+   "range": "77–94%",
+   "need": 83.6,
+   "avgR": 0.03
   },
   "GBP/USD": {
    "grade": "B",
-   "trades": 16,
-   "tp_rate": 87.5,
-   "range": "64\u201397%",
-   "need": 67.0,
-   "avgR": 0.28
+   "trades": 53,
+   "tp_rate": 96.2,
+   "range": "87–99%",
+   "need": 84.6,
+   "avgR": 0.12
   },
   "USD/CHF": {
    "grade": "B",
-   "trades": 18,
-   "tp_rate": 88.9,
-   "range": "67\u201397%",
-   "need": 65.8,
-   "avgR": 0.3
+   "trades": 68,
+   "tp_rate": 91.2,
+   "range": "82–96%",
+   "need": 83.5,
+   "avgR": 0.08
   },
-  "USD/JPY": {
-   "grade": "B",
-   "trades": 19,
-   "tp_rate": 89.5,
-   "range": "69\u201397%",
-   "need": 71.4,
-   "avgR": 0.24
+  "NZD/USD": {
+   "grade": "C",
+   "trades": 54,
+   "tp_rate": 88.9,
+   "range": "78–95%",
+   "need": 82.6,
+   "avgR": 0.05
   },
   "EUR/JPY": {
    "grade": "B",
-   "trades": 21,
-   "tp_rate": 85.7,
-   "range": "65\u201395%",
-   "need": 72.4,
-   "avgR": 0.12
+   "trades": 26,
+   "tp_rate": 92.3,
+   "range": "76–98%",
+   "need": 82.4,
+   "avgR": 0.09
   }
  }
 }
