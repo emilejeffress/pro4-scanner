@@ -1,18 +1,18 @@
 {
- "last_run": 29949724,
- "last_run_text": "2026-12-11 10:04 NY (manual)",
- "credits_today": 20,
+ "last_run": 29949818,
+ "last_run_text": "2026-12-11 11:38 NY",
+ "credits_today": 26,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.0,
-   "price": 1.07883,
-   "bar_time": 29949720,
+   "price": 1.07853,
+   "bar_time": 29949815,
    "note": "",
    "eval": {
-    "close_time": 29949720,
-    "h1_start": 29949660,
+    "close_time": 29949780,
+    "h1_start": 29949720,
     "buy": [
      true,
      false,
@@ -38,9 +38,9 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 15.942857142857385,
-    "rsi2": 6.5,
-    "adx": 38.7,
+    "atr_pips": 15.685714285714429,
+    "rsi2": 5.5,
+    "adx": 36.9,
     "trend": "down"
    }
   },
@@ -48,12 +48,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.29235,
-   "bar_time": 29949720,
+   "price": 1.29192,
+   "bar_time": 29949815,
    "note": "",
    "eval": {
-    "close_time": 29949720,
-    "h1_start": 29949660,
+    "close_time": 29949780,
+    "h1_start": 29949720,
     "buy": [
      true,
      false,
@@ -79,9 +79,9 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 17.242857142857336,
-    "rsi2": 7.2,
-    "adx": 34.7,
+    "atr_pips": 17.635714285714357,
+    "rsi2": 16.3,
+    "adx": 33.1,
     "trend": "down"
    }
   },
@@ -89,12 +89,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.86175,
-   "bar_time": 29949720,
+   "price": 0.8619,
+   "bar_time": 29949815,
    "note": "",
    "eval": {
-    "close_time": 29949720,
-    "h1_start": 29949660,
+    "close_time": 29949780,
+    "h1_start": 29949720,
     "buy": [
      true,
      true,
@@ -120,9 +120,9 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 17.55714285714281,
-    "rsi2": 94.4,
-    "adx": 31.5,
+    "atr_pips": 17.649999999999928,
+    "rsi2": 54.7,
+    "adx": 29.3,
     "trend": "up"
    }
   },
@@ -130,12 +130,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.5374,
-   "bar_time": 29949720,
+   "price": 0.53857,
+   "bar_time": 29949815,
    "note": "",
    "eval": {
-    "close_time": 29949720,
-    "h1_start": 29949660,
+    "close_time": 29949780,
+    "h1_start": 29949720,
     "buy": [
      true,
      false,
@@ -161,9 +161,9 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 10.321428571428386,
-    "rsi2": 7.2,
-    "adx": 30.3,
+    "atr_pips": 11.149999999999771,
+    "rsi2": 51.5,
+    "adx": 28.3,
     "trend": "down"
    }
   },
@@ -171,12 +171,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 173.92264,
-   "bar_time": 29949720,
+   "price": 173.97229,
+   "bar_time": 29949815,
    "note": "",
    "eval": {
-    "close_time": 29949720,
-    "h1_start": 29949660,
+    "close_time": 29949780,
+    "h1_start": 29949720,
     "buy": [
      true,
      false,
@@ -202,9 +202,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 25.200428571427835,
-    "rsi2": 4.7,
-    "adx": 32.0,
+    "atr_pips": 24.860857142856624,
+    "rsi2": 9.9,
+    "adx": 31.6,
     "trend": "down"
    }
   },
@@ -212,23 +212,23 @@
    "strategy": "EUR/CHF stoch reversal (TEST)",
    "test": true,
    "spread": 1.8,
-   "price": 0.92963,
-   "bar_time": 29949720,
+   "price": 0.92954,
+   "bar_time": 29949815,
    "note": "",
    "eval": {
-    "close_time": 29949720,
-    "h1_start": 29949660,
+    "close_time": 29949780,
+    "h1_start": 29949720,
     "buy": [
      true,
      false,
      false,
-     false
+     true
     ],
     "sell": [
      true,
      false,
      false,
-     false
+     true
     ],
     "buy_labels": [
      "Hourly close in session",
@@ -243,10 +243,10 @@
      "Bollinger width top 30%"
     ],
     "signal": null,
-    "atr_pips": 11.292857142857216,
-    "stoch_k": 54.5,
-    "adx": 24.3,
-    "bb_width_rank": 69.7
+    "atr_pips": 12.164285714285786,
+    "stoch_k": 43.9,
+    "adx": 24.5,
+    "bb_width_rank": 73.7
    }
   }
  },
