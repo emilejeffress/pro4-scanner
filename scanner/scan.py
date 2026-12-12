@@ -121,7 +121,7 @@ def run(now=None, fetch=None, notify=None, quiet=False):
                                       usd=round(pips * pv * jr["lots"], 2))
                     tag = "TEST " if open_tr.get("test") else ""
                     notify(f"{tag}{pair} {open_tr['side']} closed: {why} ({pips:+.1f} pips, ${pips * pv * open_tr['lots']:+.2f})",
-                           f"Entry {open_tr['entry']:.{d}f} -> exit {px:.{d}f} at {fmt(bars['t'][k] + 5)} NY", "INFO" if why == "TP" else "WARN")
+                           f"Entry {open_tr['entry']:.{d}f} -> exit {px:.{d}f} at {fmt(bars['t'][k] + 5)} NY", "INFO" if pips > 0 else "WARN")
                     log.append(f"{fmt(now)} {pair}: closed {why} {pips:+.1f}p")
                     state["open"].pop(pair, None); open_tr = None
                     if test:   # live-test grading for TEST strategies
@@ -154,7 +154,7 @@ def run(now=None, fetch=None, notify=None, quiet=False):
                         log.append(f"{fmt(now)} {pair}: {ev['signal']} skipped (target too small)")
                     else:
                         pv = S.pip_value_per_lot(pair, tr["entry"], rates)
-                        lots = cfg.get("fixed_lot") or max(0.01, int(cfg["balance_usd"] * cfg["risk_percent"] / 100 / (tr["sl_pips"] * pv) * 100) / 100)
+                        lots = cfg.get("fixed_lot") or max(0.01, int(cfg["balance_usd"] * cfg["risk_percent"] / 100 / (tr["sl_pips"] * pv) * 100 + 1e-9) / 100)
                         tr.update(id=f"{tr['signal_time']}-{pair.replace('/', '')}", next_t=int(bars["t"][last] + 5), lots=lots, test=test)
                         state["open"][pair] = tr
                         journal.insert(0, dict(id=tr["id"], pair=pair, side=tr["side"], strategy=S.STRATEGY_NAMES[strat], test=test,
@@ -166,7 +166,8 @@ def run(now=None, fetch=None, notify=None, quiet=False):
                                (("TEST strategy, paper only. Don't use real money yet.\n" if test and not passed else "")
                                 + f"{S.STRATEGY_NAMES[strat]} signal at the {fmt(tr['signal_time'])[11:]} NY hourly close.\n"
                                 + f"TP {tr['tp']:.{d}f} (+{tr['tp_pips']}p)  SL {tr['sl']:.{d}f} (-{tr['sl_pips']}p)\n"
-                                + f"Lot {lots:.2f}: win ~ +${win_usd:.2f}, loss ~ -${loss_usd:.2f}. Set both in MT4 and leave it.{hold}"), tr["side"])
+                                + (f"LOCK: when price reaches {tr['lock_trig_px']:.{d}f}, move SL to {tr['lock_sl']:.{d}f} (the MT5 bot does this).\n" if "lock_sl" in tr else "")
+                                + f"Lot {lots:.2f}: full win ~ +${win_usd:.2f}, loss ~ -${loss_usd:.2f}.{hold}"), tr["side"])
                         log.append(f"{fmt(now)} {pair}: {tr['side']} opened @ {tr['entry']:.{d}f}")
         if open_tr: state["open"][pair] = open_tr
         pairs_status[pair] = dict(info, price=price, bar_time=int(bars["t"][last] + 5), note="", eval=ev)

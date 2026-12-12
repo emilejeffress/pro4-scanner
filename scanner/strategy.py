@@ -1,7 +1,9 @@
 """Strategy logic for the PRO4 cloud scanner. Pure functions, no network.
 
 Strategies
-  connors      Connors RSI-2 (H1), Dec 2026 version (EUR/USD, GBP/USD, USD/CHF, NZD/USD, EUR/JPY).
+  connors      Connors RSI-2 (H1), v3 Dec 2026 (EUR/USD, GBP/USD, USD/CHF, NZD/USD, EUR/JPY).
+               Target = full distance to the 5-hour average; once price covers 60% of it, the stop moves to
+               +55% of it. The 1st Friday of the month (US jobs report) is skipped.
                A pair can override any "strategy" setting with its own "overrides" block in config.json.
   nzd_dip      NZD/USD TEST strategy (paper only until it passes its live test)
   eurchf_stoch EUR/CHF TEST strategy (paper only until it passes its live test)
@@ -9,6 +11,7 @@ Strategies
 Time convention: timestamps are "New York minutes since 1970-01-01" (naive NY wall-clock minutes), as requested
 from Twelve Data with timezone=America/New_York. A 5-minute bar starting at t closes at t + 5.
 """
+import datetime
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
@@ -152,14 +155,16 @@ def evaluate(F, i, cfg, strat="connors"):
     if strat == "connors":
         vals = dict(close_h1=float(F["h1"]["c"][j]), sma_trend=P("sma_trend"), rsi2=P("rsi2"), adx=P("adx"), atr_pips=P("atr") / F["pip"])
         if any(np.isnan(v) for v in vals.values()): return None
-        ses = in_window(m, parse_window(st["session_ny"])) and not in_window(m, parse_window(st["rollover_block_ny"]))
+        d = datetime.datetime(1970, 1, 1) + datetime.timedelta(minutes=T)
+        jobs_friday = bool(st.get("skip_jobs_friday")) and d.weekday() == 4 and d.day <= 7
+        ses = in_window(m, parse_window(st["session_ny"])) and not in_window(m, parse_window(st["rollover_block_ny"])) and not jobs_friday
         L = st["rsi2_threshold"]
         buy = [ses and fresh, vals["close_h1"] > vals["sma_trend"], vals["rsi2"] < L, vals["adx"] > st["min_adx"]]
         sell = [ses and fresh, vals["close_h1"] < vals["sma_trend"], vals["rsi2"] > 100 - L, vals["adx"] > st["min_adx"]]
         adx_lbl = f"ADX > {st['min_adx']}" if st["min_adx"] > 0 else "ADX (not used for this pair)"
         labels = ["Hourly close in session", "Trend (200-hr avg)", f"RSI(2) < {L}", adx_lbl]
         slabels = ["Hourly close in session", "Trend (200-hr avg)", f"RSI(2) > {100 - L}", adx_lbl]
-        show = dict(rsi2=vals["rsi2"], adx=vals["adx"], trend="up" if vals["close_h1"] > vals["sma_trend"] else "down")
+        show = dict(rsi2=vals["rsi2"], adx=vals["adx"], trend="up" if vals["close_h1"] > vals["sma_trend"] else "down", jobs_friday=jobs_friday)
     else:
         ses = (420 <= m < 960) and not (dow == 5 and m >= 900)
         bar_c, bar_o = float(F["bars"]["c"][i]), float(F["bars"]["o"][i])
@@ -191,12 +196,15 @@ def make_trade(F, i, side, entry_bid, cfg, now_t, strat="connors", rates=None):
     entry = entry_bid + spr if side == "BUY" else entry_bid
     pv = pip_value_per_lot(pair, entry_bid, rates)
     comm_p = cfg["commission_usd_per_lot_round_trip"] / pv
-    hold = None
+    hold = None; lock = None
     if strat == "connors":
         sl_p = round(max(st["stop_atr_multiple"] * F["atr"][j] / p, 4.0), 1)
         dist = (F["sma_target"][j] - entry) / p if side == "BUY" else (entry - F["sma_target"][j]) / p
         tp_p = round(st["tp_fraction_to_target_sma"] * dist, 1)
         if not (tp_p >= st["min_tp_pips"]): return None
+        if st.get("lock_stop_fraction", 0) > 0:
+            full = tp_p / st["tp_fraction_to_target_sma"]
+            lock = (st["lock_at_fraction"] * full, st["lock_stop_fraction"] * full * p)          # (trigger pips, new-stop offset in price)
     elif strat == "nzd_dip":
         tp_p = round(3.0 / (pv * 0.03) + comm_p, 1); sl_p = round(tp_p * 4.0, 1); hold = 288
     else:
@@ -207,22 +215,31 @@ def make_trade(F, i, side, entry_bid, cfg, now_t, strat="connors", rates=None):
     return dict(pair=pair, side=side, strategy=strat, signal_time=int(F["bars"]["t"][i] + 5), opened_time=int(now_t),
                 entry=float(entry), sl=float(entry - sgn * sl_p * p), tp=float(entry + sgn * tp_p * p),
                 sl_pips=float(sl_p), tp_pips=float(tp_p), spread=float(spr), comm_pips=float(comm_p),
-                hold_bars=hold, stepped=0, status="OPEN")
+                hold_bars=hold, stepped=0, status="OPEN",
+                **({} if lock is None else dict(lock_trig=float(lock[0]), lock_buf=float(lock[1]), locked=False,
+                                               lock_trig_px=float(entry + sgn * lock[0] * p), lock_sl=float(entry + sgn * lock[1]))))
 
 
 def step_trade(tr, h, l, c):
     """One 5-minute bar (bid). Time exit on the final bar first (if any), then SL, then TP."""
-    sp = tr["spread"]
+    sp = tr["spread"]; pp = 1e-2 if "JPY" in tr["pair"] else 1e-4
+    stop_name = "LOCK" if tr.get("locked") else "SL"
     if tr.get("hold_bars"):
         tr["stepped"] = tr.get("stepped", 0) + 1
         if tr["stepped"] >= tr["hold_bars"]:
             return "TIME", (c if tr["side"] == "BUY" else c + sp)
     if tr["side"] == "BUY":
-        if l <= tr["sl"]: return "SL", tr["sl"]
+        if l <= tr["sl"]: return stop_name, tr["sl"]
         if h >= tr["tp"]: return "TP", tr["tp"]
+        if "lock_trig" in tr and not tr["locked"] and h - tr["entry"] >= tr["lock_trig"] * pp:
+            tr["sl"] = tr["entry"] + tr["lock_buf"]; tr["locked"] = True
+            if c <= tr["sl"]: return "LOCK", c                                  # bar closed back below the new stop: out at market
     else:
-        if h + sp >= tr["sl"]: return "SL", tr["sl"]
+        if h + sp >= tr["sl"]: return stop_name, tr["sl"]
         if l + sp <= tr["tp"]: return "TP", tr["tp"]
+        if "lock_trig" in tr and not tr["locked"] and tr["entry"] - (l + sp) >= tr["lock_trig"] * pp:
+            tr["sl"] = tr["entry"] - tr["lock_buf"]; tr["locked"] = True
+            if c + sp >= tr["sl"]: return "LOCK", c + sp
     return None
 
 

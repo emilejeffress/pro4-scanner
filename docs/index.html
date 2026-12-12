@@ -107,6 +107,7 @@ main{max-width:1250px}
   <section class="view active" id="v-live">
     <div class="strat"><b>Strategies:</b> Connors RSI-2 (H1) on EUR/USD, GBP/USD, USD/CHF, NZD/USD (06:00–16:00 NY) and EUR/JPY (07:00–16:00 NY) · TEST (paper only): EUR/CHF</div>
     <h2 id="open" style="margin-top:4px">Open paper trades</h2>
+    <div id="seasonBox" class="sub" style="margin:6px 0"></div>
     <div id="openList"></div>
     <h2 id="pairs">Pairs</h2>
     <div class="cards" id="pairList"></div>
@@ -123,10 +124,12 @@ main{max-width:1250px}
   </section>
   <section class="view" id="v-rules">
     <h2>Rules</h2>
-    <details><summary>Connors RSI-2 (Dec 2026 version)</summary>
-    <p>At an hourly close: <b>BUY</b> when price is above its 200-hour average and RSI(2) is below 2.5. <b>SELL</b> when price is below it and RSI(2) is above 97.5. TP = 60% of the way to the 5-hour average (skip if under 3 pips). Set the TP and SL in MT5 and leave the trade alone.</p>
+    <details open><summary>Connors RSI-2 (v3, Dec 2026)</summary>
+    <p>At an hourly close: <b>BUY</b> when price is above its 200-hour average and RSI(2) is below 2.5. <b>SELL</b> when price is below it and RSI(2) is above 97.5. TP = the full distance to the 5-hour average (skip if under 3 pips).</p>
+    <p><b>Lock:</b> once price has covered 60% of the distance to the target, the stop moves into profit at 55% of the distance. The alert gives the exact prices; the MT5 bot moves it for you. <b>Skipped:</b> the 1st Friday of each month (US jobs report).</p>
+    <p><b>Season switch:</b> the MT5 bot only places real orders while the strategy's last 12 months are positive; otherwise it paper-tracks until they are.</p>
     <p><b>EUR/USD, GBP/USD, USD/CHF, NZD/USD:</b> 06:00–16:00 NY, no ADX filter, SL = 4× hourly ATR.<br><b>EUR/JPY:</b> 07:00–16:00 NY, ADX above 25, SL = 3× hourly ATR.</p>
-    <p>Backtest (24 months, after costs): 259 trades, about 2.4 a week, 91% winners, profitable in both the older 15 and newer 9 months. Expect live results to be lower.</p></details>
+    <p>Backtest, real 5-minute data (24 months, after costs): 257 trades, about 2.4 a week, 89.5% winners (56 full targets, 178 locked profits, 23 stop-losses), +17.4R. Over 10 years of hourly data: +21.5R, with 2017–2021 negative. Expect live results to be lower.</p></details>
     <details><summary>EUR/CHF · TEST (paper only until it passes)</summary>
     <p>H1 Stochastic(14,3,3) crosses up below 20 (or down above 80), ADX above 25, and Bollinger width in its top 30%, NY 07–16. TP = 0.5× hourly ATR, SL = 2× ATR, close by hand after 72h.</p></details>
     <details><summary>How TEST pairs pass</summary>
@@ -158,6 +161,7 @@ async function load(){
   try{ [st, J] = await Promise.all([getJSON("status.json"), getJSON("journal.json")]); $("err").innerHTML = ""; }
   catch(e){ $("err").innerHTML = `<div class="empty">No data yet (${e.message}). If you just set this up, run the workflow once from the Actions tab.</div>`; return; }
   try{ BT = await getJSON("backtest.json"); }catch(e){}
+  if(BT.season && document.getElementById("seasonBox")) document.getElementById("seasonBox").innerHTML = `Season switch: <b class="${BT.season.on ? "pos" : "neg"}">${BT.season.on ? "ON" : "OFF"}</b> (last 12 months ${BT.season.r12 >= 0 ? "+" : ""}${BT.season.r12}R as of ${BT.season.as_of}). ${BT.season.note}`;
   const age = st.last_run ? Math.max(0, nowNY() - st.last_run) : null;
   $("run").textContent = st.last_run ? `Last scan ${st.last_run_text} · ${Math.round(age)} min ago` : "No scans yet";
   $("dot").className = "dot " + (age !== null && age < 90 ? "ok" : "bad");
@@ -195,7 +199,7 @@ async function load(){
     const rec = mine.length ? `${mine.length} live trades · ${Math.round(mine.filter(j=>j.pips>0).length/mine.length*100)}% wins · ${money(mine.reduce((s,j)=>s+(j.usd||0),0))}` : "No live trades yet";
     const b = (BT.pairs || {})[pair];
     const gl = ps.test ? `<span class="grade ${grade.cls}">${grade.g}</span> ${grade.txt}`
-      : (b ? `<span class="grade g${b.grade}">${b.grade}</span> ${b.tp_rate}% TP rate (95% range ${b.range}) over ${b.trades} trades · needs ~${Math.round(b.need)}% · +${b.avgR.toFixed(2)}R/trade` : `<span class="grade gQ">?</span> not backtested yet`)
+      : (b ? `<span class="grade g${b.grade}">${b.grade}</span> ${b.win_rate ?? b.tp_rate}% wins (95% range ${b.range}) over ${b.trades} trades${b.lock != null ? ` · ${b.tp} TP / ${b.lock} lock / ${b.sl} SL` : ""} · ${b.avgR >= 0 ? "+" : ""}${b.avgR.toFixed(2)}R/trade` : `<span class="grade gQ">?</span> not backtested yet`)
         + `<div class="sub" style="margin-top:4px">Live: ${rec}</div>`;
     return `<div class="card ${sig} ${ps.test && grade.g !== "A" && grade.g !== "B" && grade.g !== "C" ? "test" : ""}">
       <h3><span>${pair} ${badge}</span><span class="price">${ps.price ? ps.price.toFixed(d) : "—"}</span></h3>
