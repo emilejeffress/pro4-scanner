@@ -1,26 +1,26 @@
 {
- "last_run": 29950215,
- "last_run_text": "2026-12-11 18:15 NY",
- "credits_today": 38,
+ "last_run": 29950482,
+ "last_run_text": "2026-12-11 22:42 NY (manual)",
+ "credits_today": 43,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.0,
-   "price": 1.07843,
-   "bar_time": 29950000,
-   "note": "Outside session",
+   "price": 1.07839,
+   "bar_time": 29950140,
+   "note": "",
    "eval": {
-    "close_time": 29949960,
-    "h1_start": 29949900,
+    "close_time": 29950140,
+    "h1_start": 29950080,
     "buy": [
-     true,
+     false,
      false,
      false,
      true
     ],
     "sell": [
-     true,
+     false,
      true,
      false,
      true
@@ -38,30 +38,31 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 16.54285714285735,
-    "rsi2": 42.7,
-    "adx": 33.5,
-    "trend": "down"
+    "atr_pips": 14.271428571428649,
+    "rsi2": 61.6,
+    "adx": 30.2,
+    "trend": "down",
+    "jobs_friday": false
    }
   },
   "GBP/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.29152,
-   "bar_time": 29950000,
-   "note": "Outside session",
+   "price": 1.2922,
+   "bar_time": 29950140,
+   "note": "",
    "eval": {
-    "close_time": 29949960,
-    "h1_start": 29949900,
+    "close_time": 29950140,
+    "h1_start": 29950080,
     "buy": [
-     true,
+     false,
      false,
      false,
      true
     ],
     "sell": [
-     true,
+     false,
      true,
      false,
      true
@@ -79,30 +80,31 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 18.299999999999983,
-    "rsi2": 41.0,
-    "adx": 30.9,
-    "trend": "down"
+    "atr_pips": 15.5714285714286,
+    "rsi2": 84.2,
+    "adx": 28.0,
+    "trend": "down",
+    "jobs_friday": false
    }
   },
   "USD/CHF": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.8627,
-   "bar_time": 29950000,
-   "note": "Outside session",
+   "price": 0.86274,
+   "bar_time": 29950140,
+   "note": "",
    "eval": {
-    "close_time": 29949960,
-    "h1_start": 29949900,
+    "close_time": 29950140,
+    "h1_start": 29950080,
     "buy": [
-     true,
+     false,
      true,
      false,
      true
     ],
     "sell": [
-     true,
+     false,
      false,
      false,
      true
@@ -120,30 +122,31 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 18.10000000000002,
-    "rsi2": 83.4,
-    "adx": 24.5,
-    "trend": "up"
+    "atr_pips": 16.042857142857248,
+    "rsi2": 43.7,
+    "adx": 21.7,
+    "trend": "up",
+    "jobs_friday": false
    }
   },
   "NZD/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.53818,
-   "bar_time": 29950000,
-   "note": "Outside session",
+   "price": 0.53827,
+   "bar_time": 29950140,
+   "note": "",
    "eval": {
-    "close_time": 29949960,
-    "h1_start": 29949900,
+    "close_time": 29950140,
+    "h1_start": 29950080,
     "buy": [
-     true,
+     false,
      false,
      false,
      true
     ],
     "sell": [
-     true,
+     false,
      true,
      false,
      true
@@ -161,30 +164,31 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 10.899999999999798,
-    "rsi2": 31.6,
-    "adx": 23.7,
-    "trend": "down"
+    "atr_pips": 8.985714285714073,
+    "rsi2": 56.8,
+    "adx": 19.4,
+    "trend": "down",
+    "jobs_friday": false
    }
   },
   "EUR/JPY": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 174.0406,
-   "bar_time": 29950000,
-   "note": "Outside session",
+   "price": 174.036,
+   "bar_time": 29950140,
+   "note": "",
    "eval": {
-    "close_time": 29949960,
-    "h1_start": 29949900,
+    "close_time": 29950140,
+    "h1_start": 29950080,
     "buy": [
-     true,
+     false,
      false,
      false,
      true
     ],
     "sell": [
-     true,
+     false,
      true,
      false,
      true
@@ -202,51 +206,11 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 25.647142857142413,
-    "rsi2": 56.2,
-    "adx": 30.7,
-    "trend": "down"
-   }
-  },
-  "EUR/CHF": {
-   "strategy": "EUR/CHF stoch reversal (TEST)",
-   "test": true,
-   "spread": 1.8,
-   "price": 0.93034,
-   "bar_time": 29950000,
-   "note": "Outside session",
-   "eval": {
-    "close_time": 29949960,
-    "h1_start": 29949900,
-    "buy": [
-     true,
-     false,
-     false,
-     false
-    ],
-    "sell": [
-     true,
-     false,
-     false,
-     false
-    ],
-    "buy_labels": [
-     "Hourly close in session",
-     "Stoch crosses up below 20",
-     "ADX > 25",
-     "Bollinger width top 30%"
-    ],
-    "sell_labels": [
-     "Hourly close in session",
-     "Stoch crosses down above 80",
-     "ADX > 25",
-     "Bollinger width top 30%"
-    ],
-    "signal": null,
-    "atr_pips": 12.950000000000063,
-    "stoch_k": 51.1,
-    "adx": 24.4,
-    "bb_width_rank": 63.6
+    "atr_pips": 22.840428571428056,
+    "rsi2": 60.4,
+    "adx": 29.2,
+    "trend": "down",
+    "jobs_friday": false
    }
   }
  },
@@ -266,16 +230,7 @@
   "2026-11-27 08:10 NZD/USD: data error HTTP Error 429: Too Many Requests",
   "2026-11-27 08:10 EUR/CHF: data error HTTP Error 429: Too Many Requests"
  ],
- "tests": {
-  "EUR/CHF": {
-   "state": "testing",
-   "stats": {
-    "n": 1,
-    "win": 1.0,
-    "avgR": 0.212
-   }
-  }
- },
+ "tests": {},
  "test_rules": {
   "min_trades": 15,
   "min_win": 0.8,
@@ -283,16 +238,19 @@
   "fail_win": 0.7
  },
  "strategy": {
-  "name": "Connors RSI-2 (H1) Dec 2026",
+  "name": "Connors RSI-2 (H1) v3, Dec 2026",
   "session_ny": "07:00-16:00",
   "rollover_block_ny": "16:00-18:00",
   "rsi2_threshold": 2.5,
   "min_adx": 25,
   "trend_sma_hours": 200,
   "target_sma_hours": 5,
-  "tp_fraction_to_target_sma": 0.6,
+  "tp_fraction_to_target_sma": 1.0,
   "stop_atr_multiple": 3.0,
-  "min_tp_pips": 3
+  "min_tp_pips": 3,
+  "lock_at_fraction": 0.6,
+  "lock_stop_fraction": 0.55,
+  "skip_jobs_friday": true
  },
  "settings": {
   "lot": 0.08,
