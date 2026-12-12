@@ -166,7 +166,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
   <button data-tab="journal">Paper journal</button>
   <button data-tab="signals">Signals log</button>
   <button data-tab="backtest">Backtest</button>
-  <button data-tab="lab">Strategy Lab</button>
+  <button data-tab="lab">FTMO</button>
   <button data-tab="settings">Settings</button>
   <button data-tab="help">Setup &amp; notes</button>
 </nav>
@@ -202,6 +202,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
 
   <!-- BACKTEST -->
   <section class="tab" id="tab-backtest">
+    <div id="histSection" hidden>
     <div class="section" style="margin-top:0">1 · Historical data (saved in this browser)</div>
     <div class="flex">
       <label>Download how far back <select id="dlMonths" autocomplete="off">
@@ -216,12 +217,13 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
     <div class="progress"><i id="dlProg"></i></div>
     <div class="sub" id="cacheInfo"></div>
 
-    <div class="section">2 · Backtest the current strategy</div>
-    <div class="sub">23 years of hourly data (2003 – Nov 2026) for all 12 pairs is built into this file, so long backtests use no credits. Periods of 24 months or less use your own 5-minute download when you have one; anything after Nov 2026 comes from your download.</div>
+    </div>
+    <div class="section" style="margin-top:0">1 · Backtest the current strategy</div>
+    <div class="sub">23 years of hourly data (2003 – Nov 2026) for all 12 pairs is built into this file, so long backtests use no credits. No downloads needed.</div>
     <div class="stratbox" id="btStrat"></div>
     <div class="flex"><label><b>Test period</b> <select id="btRange" autocomplete="off">
         <option value="276">All 23 years, 2004–2026 (built in)</option><option value="180">Last 15 years (built in)</option><option value="120" selected>Last 10 years (built in, no credits)</option><option value="60">Last 5 years (built in)</option><option value="36">Last 3 years (built in)</option>
-        <option value="24">Last 24 months</option><option value="12">Last 12 months</option><option value="9">Last 9 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option><option value="all">Only my downloaded history</option>
+        <option value="24">Last 24 months</option><option value="12">Last 12 months</option><option value="9">Last 9 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option>
       </select></label><button class="primary" id="btRunBtn">Run backtest</button><span class="sub" id="btStatus"></span></div>
     <div class="sub" id="btPeriodNote" style="margin-top:4px"></div>
     <div class="tablewrap" id="btResults"></div>
@@ -232,7 +234,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
       <div id="btTip"></div></div>
     <div class="sub" id="btChartLegend"></div>
 
-    <div class="section">3 · Account simulator: what would my account look like?</div>
+    <div class="section">2 · Account simulator: what would my account look like?</div>
     <div class="flex">
       <label>Starting balance ($) <input id="simStart" type="number" inputmode="decimal" step="1" min="1" autocomplete="off" style="width:110px"></label>
       <label>Risk % per trade (leave empty to use the lot) <input id="simRisk" placeholder="off" type="number" inputmode="decimal" step="0.5" min="0" autocomplete="off" style="width:70px" title="0 = use the fixed lot size"></label>
@@ -245,7 +247,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
     </div>
     <div id="simOut" style="margin-top:10px"></div>
 
-    <div class="section">4 · Trade list (check these against your broker's chart)</div>
+    <div class="section">3 · Trade list (check these against your broker's chart)</div>
     <div class="flex">
       <label>Pair <select id="tlPair"><option value="">All</option></select></label>
       <label>Result <select id="tlRes"><option value="">All</option><option>TP</option><option>LOCK</option><option>SL</option><option>BE</option></select></label>
@@ -257,33 +259,29 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
 
   <!-- LAB -->
   <section class="tab" id="tab-lab">
-    <div class="note"><b>Note:</b> the Lab explores the old PRO4 reversal model. The Connors RSI-2 strategy was found and validated separately in a larger offline study, so use the Backtest tab for it.</div>
-    <div class="note">
-      The Lab tests <b>7,776 versions</b> of the strategy on your downloaded history. The variations cover:
-      <b>6 sessions</b> (Asia, London, NY open, NY afternoon, all day, your pair sessions);
-      <b>3 RSI levels</b> (20/80, 25/75, 30/70); <b>3 Bollinger widths</b> (2.0, 2.2, 2.5);
-      <b>3 Stochastic settings</b> (zone 20, zone 30, off);
-      <b>4 regime filters</b> (none, range-only ADX&lt;25 or &lt;20, trade with the EMA200 trend);
-      <b>4 exit styles</b> (your fixed pips, two ATR-based exits, and the classic mean-reversion target of the <b>middle band</b>);
-      and <b>3 breakeven rules</b>.<br><br>
-      To avoid fooling ourselves, each version is ranked only on the <b>older part</b> of the history (in-sample), then shown how it did on the <b>newer part it never saw</b> (out-of-sample).
-      All four pairs share one set of rules, which makes the results much harder to fake than tuning each pair separately.
-      If nothing holds up out-of-sample, the honest answer is that this entry pattern doesn't have an edge here.
+    <div class="section" style="margin-top:0">FTMO 2-step challenge simulator</div>
+    <div class="note">Replays your strategy's backtest trades through the FTMO rules, starting a new challenge at the start of <b>every month</b> in the period, so you see how often it passes, fails or is still going, and how long it takes. Rules (checked on ftmo.com): Phase 1 target <b>10%</b>, Phase 2 target <b>5%</b>, max daily loss <b>5%</b> of the starting balance, max loss <b>10%</b>, at least <b>4 trading days</b> per phase, no time limit. Size = a % of the starting balance per trade (worked out from each trade's stop).</div>
+    <div class="form">
+      <label>Account size ($)<input id="ft_acct" type="number" step="1000" value="10000"></label>
+      <label>Period<select id="ft_range"><option value="276">All 23 years</option><option value="120" selected>Last 10 years</option><option value="60">Last 5 years</option><option value="36">Last 3 years</option></select></label>
+      <label>Give up after (months)<input id="ft_max" type="number" step="1" value="12"></label>
+      <label class="chk"><input id="ft_season" type="checkbox" checked> Season switch (skip trades while the last 12 months are negative)</label>
     </div>
-    <div class="flex">
-      <label>In-sample share <select id="labSplit"><option value="0.5">50%</option><option value="0.6" selected>60%</option><option value="0.7">70%</option></select></label>
-      <label>Min in-sample trades <input id="labMinN" type="number" value="30" style="width:70px"></label>
-      <label>Rank by <select id="labSort">
-        <option value="is">In-sample strength (strict)</option>
-        <option value="robust">Weaker of both halves (robust)</option>
-      </select></label>
-      <button class="primary" id="labRunBtn">Run Strategy Lab</button>
-      <span class="sub" id="labStatus"></span>
+    <div class="section">Phase 1 (target 10%)</div>
+    <div class="form">
+      <label>Risk per trade (% of start)<input id="ft_r1" type="number" step="0.25" value="3"></label>
+      <label>Daily guard: no new trade if the day could lose more than (%)<input id="ft_g1" type="number" step="0.25" value="4.5"></label>
+      <label>Max trades open at once<input id="ft_o1" type="number" step="1" value="2"></label>
     </div>
-    <div class="progress"><i id="labProg"></i></div>
-    <div id="labVerdict"></div>
-    <div class="tablewrap" id="labResults"></div>
-    <div id="labDetail"></div>
+    <div class="section">Phase 2 (target 5%)</div>
+    <div class="form">
+      <label>Risk per trade (% of start)<input id="ft_r2" type="number" step="0.25" value="3"></label>
+      <label>Daily guard (%)<input id="ft_g2" type="number" step="0.25" value="4"></label>
+      <label>Max trades open at once<input id="ft_o2" type="number" step="1" value="3"></label>
+    </div>
+    <div class="flex" style="margin-top:12px"><button class="primary" id="ftRunBtn">Run FTMO test</button><button id="ftResetBtn">Use the tested settings</button><span class="sub" id="ftStatus"></span></div>
+    <div id="ftOut" style="margin-top:12px"></div>
+    <div class="note">How it counts: the daily guard adds up today's closed losses plus the full stop of every open trade and the new one, and skips the trade if that could pass your guard, so a normal day can't break the 5% limit. Floating losses on open trades and price gaps aren't modelled, and FTMO's day resets at midnight Prague time (about 18:00 New York). Treat the pass rate as a guide, not a promise.</div>
   </section>
 
   <!-- SETTINGS -->
@@ -1581,7 +1579,7 @@ async function runBacktest(){
     if(bars && bars.length > 3000) feats[p] = isAlt(p) ? buildAlt(bars, p, state.S) : isConnors() ? buildConnors(bars, p, state.S) : buildFeatures(bars, p, state.S, [state.S.V.bbD]);
     $("btStatus").textContent = `Running… ${p} ready`; await sleep(0);
   }
-  if(!Object.keys(feats).length){ $("btStatus").textContent = "No history available. Pick a 10/5/3-year period (built in) or download history (step 1)."; return; }
+  if(!Object.keys(feats).length){ $("btStatus").textContent = "No history available for this period."; return; }
   state.bt = {}; state.btCurves = {}; state.btTrades = [];
   for(const p in feats){
     const F = feats[p];
@@ -1774,7 +1772,83 @@ function downloadCSV(){
   a.download = "pro4_backtest_trades.csv"; document.body.appendChild(a); a.click(); a.remove();
 }
 
-// ---------- strategy lab ----------
+// ---------- FTMO 2-step challenge simulator ----------
+async function runFTMO(){
+  const b = $("ftRunBtn"); b.disabled = true; $("ftStatus").textContent = "Running the backtest…"; await sleep(20);
+  try{
+    const range = $("ft_range").value;
+    if(state.S.btRange !== range || !state.btTrades.length){ $("btRange").value = range; await runBacktest(); }
+    const acct = +$("ft_acct").value || 10000, maxM = +$("ft_max").value || 12;
+    const P = [null, {risk:+$("ft_r1").value, guard:+$("ft_g1").value, open:+$("ft_o1").value, target:0.10},
+                     {risk:+$("ft_r2").value, guard:+$("ft_g2").value, open:+$("ft_o2").value, target:0.05}];
+    const T = state.btTrades.filter(t => !isAlt(t.pair) && state.S.pairs[t.pair] && state.S.pairs[t.pair].on).slice().sort((a,b) => a.t - b.t);
+    const useSeason = $("ft_season").checked; simTrades(readSimInputs());          // works out season ON/OFF for every trade
+    let skippedSeason = 0;
+    if(T.length < 30){ $("ftStatus").textContent = "Not enough trades in this period."; return; }
+    const dayOf = t => Math.floor((t + 360) / 1440);            // FTMO day: resets about 18:00 New York
+    const first = T[0].t, last = T[T.length-1].exitT, starts = [];
+    for(let y = +fmtDT(first).slice(0,4); y <= +fmtDT(last).slice(0,4); y++) for(let m = 0; m < 12; m++){
+      const s = Date.UTC(y, m, 1)/60000; if(s >= first + 21*1440 && s <= last - 30*1440) starts.push(s); }
+    const runs = [];
+    for(const s0 of starts){
+      let phase = 1, bal = acct, peakFail = null, day = null, dayLoss = 0, days = new Set(), open = [], phaseStart = s0, p1Days = null, res = "running", end = s0 + maxM*30.44*1440;
+      const ev = [];
+      for(const t of T){ if(t.t < s0) continue; if(t.t > end) break; ev.push(t); }
+      // walk entries in time order; settle every trade that closed before each new entry
+      const settle = upTo => {
+        open.sort((a,b) => a.exitT - b.exitT);
+        while(open.length && open[0].exitT <= upTo && res === "running"){
+          const o = open.shift(); const d = dayOf(o.exitT);
+          if(d !== day){ day = d; dayLoss = 0; }
+          bal += o.usd; if(o.usd < 0) dayLoss -= o.usd;
+          if(dayLoss >= 0.05*acct){ res = "fail-daily"; break; }
+          if(bal <= 0.90*acct){ res = "fail-max"; break; }
+          if(bal >= acct*(1 + P[phase].target) && days.size >= 4){
+            if(phase === 1){ p1Days = (o.exitT - phaseStart)/1440; phase = 2; phaseStart = o.exitT; bal = acct; days = new Set(); open = []; dayLoss = 0; }
+            else { res = "pass"; runs.push({s0, res, p1: p1Days, p2: (o.exitT - phaseStart)/1440, tot: (o.exitT - s0)/1440}); return; }
+          }
+        }
+      };
+      for(const t of ev){
+        settle(t.t); if(res !== "running") break;
+        const d = dayOf(t.t); if(d !== day){ day = d; dayLoss = 0; }
+        open = open.filter(o => o.exitT > t.t);
+        if(useSeason && seasonMemo.ok.get(t) === false){ skippedSeason++; continue; }
+        const cfg = P[phase]; if(open.length >= cfg.open) continue;
+        const pv = pipValueUSD(t.pair, t.entry), lot = Math.floor(acct*cfg.risk/100/(t.slP*pv)*100 + 1e-9)/100;
+        if(lot < 0.01) continue;
+        const risk = t.slP*pv*lot, openRisk = open.reduce((a,o) => a + o.risk, 0);
+        if(dayLoss + openRisk + risk > cfg.guard/100*acct) continue;
+        days.add(d); open.push({exitT: t.exitT, usd: t.pips*pv*lot, risk});
+      }
+      if(res === "running") settle(Infinity);
+      if(res !== "pass") runs.push({s0, res, p1: p1Days});
+    }
+    const n = runs.length, pass = runs.filter(r => r.res === "pass"), fail = runs.filter(r => r.res.startsWith("fail")), run = n - pass.length - fail.length;
+    const q = (a, f) => { if(!a.length) return null; const s = a.slice().sort((x,y) => x-y); return s[Math.min(s.length-1, Math.floor(f*(s.length-1)))]; };
+    const mo = v => v == null ? "–" : (v/30.44).toFixed(1) + " mo";
+    const within = m => pass.filter(r => r.tot <= m*30.44).length;
+    const byYear = {}; runs.forEach(r => { const y = fmtDT(r.s0).slice(0,4); const o = (byYear[y] ||= {n:0,p:0,f:0}); o.n++; if(r.res === "pass") o.p++; else if(r.res.startsWith("fail")) o.f++; });
+    const pct = k => n ? Math.round(k/n*100) + "%" : "–";
+    $("ftOut").innerHTML = `
+      <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div class="stat"><b class="pos" style="font-size:20px">${pct(pass.length)}</b><span>passed both phases (${pass.length} of ${n} starts)</span></div>
+        <div class="stat"><b class="${fail.length ? "neg" : "pos"}" style="font-size:20px">${pct(fail.length)}</b><span>failed (${runs.filter(r => r.res === "fail-daily").length} daily limit, ${runs.filter(r => r.res === "fail-max").length} max loss)</span></div>
+        <div class="stat"><b style="font-size:20px">${pct(run)}</b><span>still going after ${maxM} months</span></div>
+        <div class="stat"><b style="font-size:20px">${mo(q(pass.map(r => r.tot), .5))}</b><span>typical time to pass (median)</span></div>
+        <div class="stat"><b style="font-size:20px">${mo(q(pass.map(r => r.p1), .5))} + ${mo(q(pass.map(r => r.p2), .5))}</b><span>Phase 1 + Phase 2 (median)</span></div>
+      </div>
+      <table style="margin-top:10px"><tr><th>Passed within</th><th>3 mo</th><th>4 mo</th><th>5 mo</th><th>6 mo</th><th>9 mo</th><th>12 mo</th></tr>
+        <tr><td>Share of all starts</td>${[3,4,5,6,9,12].map(m => `<td>${pct(within(m))}</td>`).join("")}</tr></table>
+      <div class="section">By start year</div>
+      <div class="tablewrap"><table><tr><th>Started in</th><th>Starts</th><th>Passed</th><th>Failed</th><th>Still going</th></tr>
+        ${Object.entries(byYear).map(([y,o]) => `<tr><td>${y}</td><td>${o.n}</td><td class="pos">${o.p}</td><td class="${o.f ? "neg" : ""}">${o.f}</td><td>${o.n - o.p - o.f}</td></tr>`).join("")}</table></div>`;
+    $("ftStatus").textContent = `Done: ${n} challenge starts, ${fmtDT(starts[0]).slice(0,7)} → ${fmtDT(starts[starts.length-1]).slice(0,7)}, ${T.length} trades${useSeason ? ", season switch on" : ""}.`;
+  }catch(err){ $("ftStatus").textContent = "Error: " + (err.message || err); console.error(err); }
+  finally{ b.disabled = false; }
+}
+
+// ---------- strategy lab (old PRO4 model, no longer shown) ----------
 async function runLabUI(){
   if(state.labBusy) return;
   state.labBusy = true; $("labRunBtn").disabled = true;
@@ -1931,8 +2005,8 @@ $("btChart").addEventListener("touchstart", chartHover, {passive:true}); $("btCh
 $("tlPair").innerHTML = `<option value="">All</option>` + PAIRS.map(p => `<option>${p}</option>`).join("");
 $("tlPair").onchange = $("tlRes").onchange = renderTradeList;
 $("csvBtn").onclick = downloadCSV;
-$("labRunBtn").onclick = runLabUI;
-$("labSort").onchange = $("labMinN").onchange = renderLab;
+$("ftRunBtn").onclick = runFTMO;
+$("ftResetBtn").onclick = () => { [["ft_r1",3],["ft_g1",4.5],["ft_o1",2],["ft_r2",3],["ft_g2",4],["ft_o2",3],["ft_max",12]].forEach(([id,v]) => $(id).value = v); };
 $("clearLogBtn").onclick = () => { state.log = []; persist(); renderLog(); };
 $("saveBtn").onclick = () => { const bad = readSettings(); persist(); renderCards(); renderBacktest(); $("saveStatus").textContent = bad.length ? "Saved, but check format: " + bad.join(", ") : "Saved ✓"; };
 $("crResetBtn").onclick = () => { state.S.cr = deep(DEFAULTS.cr); state.S.mode = "connors";
