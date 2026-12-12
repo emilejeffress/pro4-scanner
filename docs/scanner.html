@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRO4 Reversal — Live Scanner & Strategy Lab</title>
+<title>PRO4 · Scanner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 34 34%27%3E%3Crect width=%2734%27 height=%2734%27 rx=%277%27 fill=%27%2304060b%27/%3E%3Cpolygon points=%2717,3 30,10.5 30,23.5 17,31 4,23.5 4,10.5%27 fill=%27none%27 stroke=%27%2322d3ee%27 stroke-width=%272.4%27/%3E%3Cpath d=%27M10 21l5-6 4 3 5-7%27 fill=%27none%27 stroke=%27%23a3e635%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#2a3342;--text:#e6edf3;--muted:#8b98a9;--buy:#2ecc71;--sell:#ff5c5c;--warn:#f5b942;--accent:#4ea1ff}
 *{box-sizing:border-box}
@@ -198,6 +199,46 @@ input,select{border-radius:10px}
 #btTip,.fmgtip{background:rgba(8,12,20,.94)!important}
 .card,.stat,button,.orb{will-change:auto}
 </style>
+<style id="polish-theme">
+/* ===== v3.13 polish: header, signal matrix, folding notes, empty states ===== */
+header.hdr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:14px 24px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{margin:0;font-size:20px;letter-spacing:.16em;display:flex;flex-direction:column;line-height:1.15}
+.brand h1 small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-top:2px}
+.hdr-status{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.hdr-status .pill{font-size:11px;padding:4px 10px}
+details.cardmore{margin:10px 0 4px}
+details.cardmore>summary{padding:8px 12px;font-size:12px}
+details.cardmore>.inner{padding:0 10px 10px}
+.hdr-status .clock{font-size:13px;color:#cbd5e1;padding:5px 10px}
+.pill.dim{color:#8a9ab0;border-color:rgba(255,255,255,.08)}
+.hdr-actions{display:flex;gap:10px;align-items:center}
+.hdr-actions button{text-transform:uppercase;letter-spacing:.1em;font-size:12px;font-weight:600;min-height:38px;padding:0 16px}
+.hdr-actions button.small{min-height:32px;padding:0 12px;font-size:11px;font-weight:500}
+@media (max-width:1100px){header.hdr{grid-template-columns:1fr auto}.hdr-status{grid-column:1/-1;justify-content:flex-start;order:3}}
+@media (max-width:600px){header.hdr{grid-template-columns:1fr}.hdr-actions{flex-wrap:wrap}}
+/* pair cards: status chip + signal matrix */
+.card h3{align-items:center}
+.st{font-family:var(--mono);font-size:11px;letter-spacing:.12em;padding:4px 10px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.st-wait{color:#94a3b8}.st-armed{color:#fbbf24}.st-buy{color:var(--buy);box-shadow:0 0 14px -4px var(--buy)}.st-sell{color:var(--sell);box-shadow:0 0 14px -4px var(--sell)}.st-trade{color:#22d3ee;box-shadow:0 0 14px -4px #22d3ee}.st-off{color:#64748b;border-color:rgba(100,116,139,.5)}.st-err{color:var(--sell)}
+.mx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 6px}
+.mx i{height:7px;border-radius:4px;background:rgba(255,255,255,.08);transition:background .4s,box-shadow .4s}
+.mx i.on.b{background:var(--buy);box-shadow:0 0 8px rgba(163,230,53,.6)}.mx i.on.s{background:var(--sell);box-shadow:0 0 8px rgba(251,113,133,.6)}.mx i.on.n{background:#22d3ee;box-shadow:0 0 8px rgba(34,211,238,.6)}
+.mxl{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-family:var(--mono);font-size:12px;color:#94a3b8;margin-bottom:6px}
+.mxl b{color:#e6edf6;font-weight:600}
+.card .price{font-size:18px}
+/* folding explanations */
+details.howto{margin:10px 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+details.howto>summary{cursor:pointer;list-style:none;padding:11px 16px;font-size:13px;color:#7dd3fc;font-family:var(--mono);letter-spacing:.06em;display:flex;align-items:center;gap:10px;min-height:22px}
+details.howto>summary::-webkit-details-marker{display:none}
+details.howto>summary::before{content:"";width:7px;height:7px;border-right:2px solid #7dd3fc;border-bottom:2px solid #7dd3fc;transform:rotate(-45deg);transition:transform .25s}
+details.howto[open]>summary::before{transform:rotate(45deg)}
+details.howto>summary:hover{color:#e6edf6}
+details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px;background:transparent}
+/* empty states */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;border:1px dashed rgba(255,255,255,.14);border-radius:14px;color:#94a3b8;text-align:center}
+.empty-state svg{opacity:.55}
+</style>
 </head>
 <body>
 <div id="bgfx" aria-hidden="true">
@@ -207,15 +248,17 @@ input,select{border-radius:10px}
 <svg class="bgline" viewBox="0 0 2000 1000" preserveAspectRatio="none" aria-hidden="true" style="animation-duration: 120s"><polyline fill="none" stroke="#22d3ee" stroke-opacity=".18" stroke-width="2" vector-effect="non-scaling-stroke" points="0,700 37,688 74,707 111,705 148,682 185,700 222,729 259,716 296,683 333,677 370,670 407,660 444,688 481,662 519,687 556,656 593,635 630,646 667,668 704,684 741,688 778,688 815,688 852,698 889,691 926,694 963,703 1000,700 1037,688 1074,707 1111,705 1148,682 1185,700 1222,729 1259,716 1296,683 1333,677 1370,670 1407,660 1444,688 1481,662 1519,687 1556,656 1593,635 1630,646 1667,668 1704,684 1741,688 1778,688 1815,688 1852,698 1889,691 1926,694 1963,703 2000,700"></polyline></svg>
 <svg class="bgline" viewBox="0 0 2000 1000" preserveAspectRatio="none" aria-hidden="true" style="animation-duration: 85s"><polyline fill="none" stroke="#f472b6" stroke-opacity=".16" stroke-width="2" vector-effect="non-scaling-stroke" points="0,860 30,871 61,878 91,909 121,913 152,904 182,897 212,895 242,909 273,902 303,906 333,934 364,892 394,872 424,875 455,880 485,882 515,874 545,883 576,886 606,876 636,913 667,917 697,907 727,904 758,899 788,896 818,851 848,842 879,857 909,837 939,834 970,848 1000,860 1030,871 1061,878 1091,909 1121,913 1152,904 1182,897 1212,895 1242,909 1273,902 1303,906 1333,934 1364,892 1394,872 1424,875 1455,880 1485,882 1515,874 1545,883 1576,886 1606,876 1636,913 1667,917 1697,907 1727,904 1758,899 1788,896 1818,851 1848,842 1879,857 1909,837 1939,834 1970,848 2000,860"></polyline></svg>
 </div>
-<header>
-  <h1>PRO4 Reversal <small>live scanner · backtest · strategy lab — signals only</small></h1>
-  <div class="hdr-right">
+<header class="hdr">
+  <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 31,10 31,24 17,32 3,24 3,10" fill="none" stroke="#22d3ee" stroke-width="2"></polygon><path d="M10 21l5-6 4 3 5-7" fill="none" stroke="#a3e635" stroke-width="2"></path></svg>
+    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v3.13</small></h1></div>
+  <div class="hdr-status">
     <span class="clock" id="clock">--</span>
-    <span class="pill" id="buildTag" title="Which version of the scanner this is">v3.11 · Dec 12</span>
-    <span class="pill" id="credits">credits 0/800</span>
     <span class="pill" id="seasonPill" title="Season switch">season: –</span>
-    <button class="small" id="fxBtn" title="Turn the moving background lines on or off">lines on</button>
     <span class="pill" id="runPill">stopped</span>
+    <span class="pill" id="credits">credits 0/800</span>
+  </div>
+  <div class="hdr-actions">
+    <button class="small" id="fxBtn" title="Turn the moving background lines on or off">lines on</button>
     <button id="scanNowBtn">Scan now</button>
     <button class="primary" id="startBtn">Start scanner</button>
   </div>
@@ -358,7 +401,7 @@ input,select{border-radius:10px}
       <button class="orb" id="fmgBtn" aria-label="Generate a new market"><span class="spin"></span><span class="core"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12l4-5 3 3 5-7" fill="none" stroke="#22d3ee" stroke-width="1.6"></path></svg><span class="lbl">GENERATE</span><span class="sub2">MONTH ⇄ WEEK</span></span></button>
     </div>
     <div class="note" style="margin-top:14px">How it works: each click builds a brand-new 5-year market from the real Nov 2021 – Nov 2026 hourly prices of your pairs and runs your live strategy on it (your current settings and lot size). It randomly picks one of two ways to build it: <b>Month blocks</b> shuffle 4-week chunks (a steadier market, like the recent years), <b>Week blocks</b> shuffle 1-week chunks (a choppier market where trends break up more, closer to 2016–2021). All pairs use the same chunks, so they still move together. Click it many times: the tally at the bottom shows how often the strategy comes out ahead.</div>
-    <div id="fmgOut" style="margin-top:12px"></div>
+    <div id="fmgOut" style="margin-top:12px"><div class="empty-state"><svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true"><polyline points="2,34 12,28 20,30 30,18 38,22 48,10 62,6" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 4"></polyline></svg><div>Press <b>Generate</b> to build your first market.</div><div class="sub">Each spin takes 1–3 seconds. Spin a few times: the tally shows how often the strategy comes out ahead.</div></div></div>
     <div class="note">What it can and can't tell you: every market is made from real price moves of the last 5 years, the period the settings were tuned on, so it shows how much the result depends on luck and the order of events if the market keeps behaving like this. It can't predict a new kind of market. Profit is after spread and commission; the lock is checked on 5-minute steps built from hourly bars, which flatters it slightly.</div>
   </section>
 
@@ -1169,7 +1212,7 @@ const $ = id => document.getElementById(id);
 const deep = o => JSON.parse(JSON.stringify(o));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const fmtP = (pair, v) => Number(v).toFixed(digitsOf(pair));
-const sgn = (v, d=2) => (v>=0?"+":"") + v.toFixed(d);
+const sgn = (v, d=2) => (v>=0?"+":"−") + Math.abs(v).toFixed(d);
 const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 
 function lsGet(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
@@ -1208,6 +1251,10 @@ function load(){
   state.journal = saved.journal || [];
   state.autoExportDay = saved.autoExportDay || "";
   state.bt = saved.bt || {};
+  // saved results: an infinite value (e.g. profit factor with no losses) comes back from storage as null
+  try{ for(const k of Object.keys(state.bt)) for(const r of Object.values(state.bt[k] || {})) if(r && typeof r === "object"){
+    if(r.pf == null) r.pf = Infinity;
+    for(const f of ["net","avg","avgR","sumR","winRate","maxDD","ret","perWeek"]) if(r[f] == null || !isFinite(r[f])) r[f] = 0; } }catch(e){ state.bt = {}; }
   state.log = saved.log || [];
   state.season = saved.season || null; state.chartHide = saved.chartHide || {};
   state.credits = saved.credits || {day:"",n:0};
@@ -1529,6 +1576,8 @@ function sideHTML(cls, title, pct, conds, lbl){
 function renderCards(){
   const S = state.S;
   $("liveStrat").innerHTML = `<b>Active strategy:</b> ${esc(stratLabel())}`;
+  state.openCards ||= new Set();
+  if(!$("cards")._tg){ $("cards")._tg = 1; $("cards").addEventListener("toggle", ev => { const d = ev.target; if(d.dataset && d.dataset.card) d.open ? state.openCards.add(d.dataset.card) : state.openCards.delete(d.dataset.card); }, true); }
   $("cards").innerHTML = PAIRS.filter(p => S.pairs[p].on).map(pair => {
     if(isAlt(pair)) return altCard(pair);
     if(isConnors()) return connorsCard(pair);
@@ -1702,7 +1751,7 @@ function updateSeasonFromTrades(){
 }
 function renderSeason(){
   const s = state.season, el = $("seasonPill"); if(!el) return;
-  if(!s){ el.textContent = "season: run a 10-year backtest"; el.className = "pill"; return; }
+  if(!s){ el.textContent = "season: –"; el.title = "Season switch: run a 10- or 23-year backtest to check it"; el.className = "pill"; return; }
   el.textContent = `season ${s.on ? "ON" : "OFF"} · 12 mo ${sgn(s.r,1)}R`; el.className = "pill" + (s.on ? " on" : " err");
   el.title = `Sum of the strategy's results over the 12 months to ${fmtDT(s.at).slice(0,10)} (${s.n} trades). ON = trade for real. OFF = the MT5 bot paper-trades until it turns positive.`;
 }
@@ -1723,7 +1772,7 @@ function renderBacktest(){
       <td>${r.trades}</td><td>${r.tp}</td><td>${lockMode ? (r.lock||0) : r.be}</td><td>${r.time||0}</td><td>${r.sl}</td>
       <td>${(r.winRate*100).toFixed(1)}%</td>
       <td class="${r.net>=0?"pos":"neg"}">${r.net.toFixed(1)}</td><td class="${r.avgR>=0?"pos":"neg"}">${sgn(r.avgR)}</td><td class="${r.sumR>=0?"pos":"neg"}">${sgn(r.sumR,1)}</td>
-      <td>${isFinite(r.pf)?r.pf.toFixed(2):"∞"}</td><td>${r.maxStreak}</td><td>${(r.maxDD*100).toFixed(1)}%</td>
+      <td>${Number.isFinite(r.pf)?r.pf.toFixed(2):"∞"}</td><td>${r.maxStreak}</td><td>${(r.maxDD*100).toFixed(1)}%</td>
       <td class="${r.ret>=0?"pos":"neg"}">${(r.ret*100).toFixed(1)}%</td><td>${r.perWeek.toFixed(1)}</td>
       <td><span class="grade ${g.cls}">${g.g}</span></td></tr>`; }).join("")}
     <tr><td><b>All main pairs</b>${rows.some(([p]) => isAlt(p)) ? '<br><span class="sub">TEST pairs not included</span>' : ""}</td><td></td><td><b>${tot.n}</b></td><td><b>${tot.tp}</b></td><td><b>${lockMode ? tot.lk : ""}</b></td><td><b>${tot.tm}</b></td><td><b>${tot.sl}</b></td><td><b>${tot.n ? (tot.w/tot.n*100).toFixed(1)+"%" : "–"}</b></td><td></td><td class="${tot.sR>=0?"pos":"neg"}"><b>${tot.n?sgn(tot.sR/tot.n):"–"}</b></td><td class="${tot.sR>=0?"pos":"neg"}"><b>${sgn(tot.sR,1)}</b></td><td colspan="6"></td></tr></table>
@@ -1805,7 +1854,13 @@ function drawCurves(hoverX){
   const all = chartCache;
   if(hoverX === undefined) renderChartToggles(all);
   const series = all.filter(s => !state.chartHide[s.key]), tip = $("btTip");
-  if(!series.length){ ctx.fillStyle = "#8b98a9"; ctx.font = "15px system-ui"; ctx.fillText(all.length ? "All pairs hidden: tick a pair above" : "Run a backtest to see the account curves", 20, H/2); $("btChartLegend").textContent = ""; tip.style.display = "none"; return; }
+  if(!series.length){
+    ctx.save(); ctx.strokeStyle = "rgba(34,211,238,.22)"; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath();
+    for(let k = 0; k <= 60; k++){ const x = 40 + k/60*(W - 80), y = H*0.78 - (k/60)*H*0.5 + Math.sin(k*0.9)*14 + Math.sin(k*0.27)*22; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke(); ctx.restore();
+    ctx.textAlign = "center"; ctx.fillStyle = "#cbd5e1"; ctx.font = "600 16px 'Space Grotesk', system-ui"; ctx.fillText(all.length ? "All pairs hidden: tick a pair above" : "Run a backtest to see your account curve", W/2, H/2 - 4);
+    ctx.fillStyle = "#8a9ab0"; ctx.font = "13px 'Space Grotesk', system-ui"; if(!all.length) ctx.fillText("Pick a test period above and press Run backtest. 23 years are built in, no credits needed.", W/2, H/2 + 20); ctx.textAlign = "start";
+    $("btChartLegend").textContent = ""; tip.style.display = "none"; return; }
   const start = series[0].pts[0].bal;
   let lo = start, hi = start, t0 = Infinity, t1 = -Infinity;
   series.forEach(s => s.pts.forEach(p => { lo = Math.min(lo, p.bal); hi = Math.max(hi, p.bal); t0 = Math.min(t0, p.t); t1 = Math.max(t1, p.t); }));
@@ -2127,7 +2182,7 @@ function rankedLab(){
   return list;
 }
 function statCells(s){
-  return `<td>${s.n}</td><td>${(s.win*100).toFixed(0)}%</td><td class="${s.avgR>=0?"pos":"neg"}">${sgn(s.avgR)}</td><td>${isFinite(s.pf)?s.pf.toFixed(2):"∞"}</td><td>${s.t.toFixed(1)}</td>`;
+  return `<td>${s.n}</td><td>${(s.win*100).toFixed(0)}%</td><td class="${s.avgR>=0?"pos":"neg"}">${sgn(s.avgR)}</td><td>${Number.isFinite(s.pf)?s.pf.toFixed(2):"∞"}</td><td>${s.t.toFixed(1)}</td>`;
 }
 function renderLab(){
   const L = state.lab; if(!L){ $("labResults").innerHTML = ""; return; }
@@ -2271,6 +2326,15 @@ $("banner").onclick = () => $("banner").className = "banner";
   const applyFx = () => { document.body.classList.toggle("nofx", !fx); $("fxBtn").textContent = fx ? "lines on" : "lines off"; };
   $("fxBtn").onclick = () => { fx = !fx; try{ localStorage.setItem("pro4.fx", fx ? "on" : "off"); }catch(e){} applyFx(); }; applyFx(); }
 
+// long explanations fold into a "How this works" line (click to open); the Setup & notes tab stays fully open
+document.querySelectorAll("section.tab:not(#tab-help) .note:not([id])").forEach(n => {
+  if(n.closest("details") || n.textContent.trim().length < 200) return;
+  const txt = n.textContent.trim(), m = txt.match(/^(How it works|How it counts|What it can and can't tell you)\s*:/i);
+  const label = m ? m[1] : "How this works";
+  if(m){ n.innerHTML = n.innerHTML.replace(/^\s*(How it works|How it counts|What it can and can't tell you)\s*:\s*/i, ""); n.innerHTML = n.innerHTML.charAt(0).toUpperCase() + n.innerHTML.slice(1); }
+  const d = document.createElement("details"); d.className = "howto"; const sm = document.createElement("summary"); sm.textContent = label;
+  n.parentNode.insertBefore(d, n); d.appendChild(sm); d.appendChild(n); n.style.marginTop = "0";
+});
 load(); fillSettings(); renderCards(); renderLog(); renderBacktest(); renderCacheInfo(); showCredits();
 $("btRange").value = state.S.btRange || "120";
 tick(); setInterval(tick, 5000);
@@ -2478,9 +2542,19 @@ function connorsCard(pair){
     <div class="sides">${sideHTML("buy","BUY setup",e.buyPct,e.buy,lb)}${sideHTML("sell","SELL setup",e.sellPct,e.sell,ls)}</div>` : "";
   const tradeBox = act ? `<div class="trade-box"><div class="row"><b>${act.tr.side} open (paper)</b><button class="small" data-clear="${pair}">Dismiss</button></div>
       entry ${fmtP(pair,act.tr.entry)} · SL ${fmtP(pair,act.tr.sl)}${act.tr.beDone ? " (locked)" : ""} · TP ${fmtP(pair,act.tr.tp)}${act.tr.lockSL != null && !act.tr.beDone ? ` · lock at ${fmtP(pair,act.tr.lockTrigPx)} → SL ${fmtP(pair,act.tr.lockSL)}` : ""}</div>` : "";
-  return `<div class="card ${sig}"><h3><span>${pair}</span><span class="price">${s.price ? fmtP(pair,s.price) : "—"}</span></h3>
+  // status chip + 4-condition matrix (the side closest to firing)
+  let st = ["st-off", "NOT SCANNED"];
+  if(s.error) st = ["st-err", "ERROR"]; else if(act) st = ["st-trade", "IN TRADE · " + act.tr.side];
+  else if(e && e.buyAll) st = ["st-buy", "SIGNAL · BUY"]; else if(e && e.sellAll) st = ["st-sell", "SIGNAL · SELL"];
+  else if(e && e.nfp) st = ["st-off", "JOBS FRIDAY"]; else if(s.idle) st = ["st-off", /outside/i.test(s.msg || "") ? "OUTSIDE SESSION" : "WAITING"];
+  else if(e && Math.max(e.buyPct, e.sellPct) >= 75) st = ["st-armed", "ARMED"]; else if(e) st = ["st-wait", "WAITING"];
+  const useBuy = e ? e.buyPct >= e.sellPct : true, conds = e ? (useBuy ? e.buy : e.sell) : [false,false,false,false], cc = e ? (useBuy ? "b" : "s") : "n";
+  const mx = `<div class="mx" role="img" aria-label="${conds.filter(Boolean).length} of 4 ${useBuy ? "buy" : "sell"} conditions met">${conds.map(x => `<i class="${x ? "on " + cc : ""}"></i>`).join("")}</div>
+    <div class="mxl"><span>${e ? `${useBuy ? "BUY" : "SELL"} setup <b>${conds.filter(Boolean).length}/4</b>` : "Setup –/4"}</span><span>RSI(2) <b>${e ? e.rsi2.toFixed(1) : "–"}</b></span><span>TREND <b>${e ? (e.close > e.sma200 ? "UP" : "DOWN") : "–"}</b></span></div>`;
+  return `<div class="card ${sig}"><h3><span>${pair}</span><span class="st ${st[0]}">${st[1]}</span></h3>
+    <div class="price" style="margin-top:2px">${s.price ? fmtP(pair,s.price) : "—"}</div>${mx}
     <div class="sub">Connors RSI-2 · ${cr.ses} NY · ${cr.adx > 0 ? "ADX>" + cr.adx : "no ADX"} · stop ${cr.stopAtr} ATR · ${cr.lockPct > 0 ? `lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "no lock"} · spread ${P.spread}p + $${S.commission}/lot${e && e.nfp ? ' · <b style="color:var(--warn)">jobs-report Friday: skipped</b>' : ""}</div>
-    <div class="sub">${status}</div>${stats}${tradeBox}
+    <div class="sub">${status}</div>${tradeBox}${stats ? `<details class="howto cardmore" data-card="${pair}"${(state.openCards||new Set()).has(pair) ? " open" : ""}><summary>Conditions &amp; numbers</summary><div class="inner">${stats}</div></details>` : ""}
     <div class="bt-line"><span class="grade ${g.cls}">${g.g}</span> ${g.text}</div></div>`;
 }
 
