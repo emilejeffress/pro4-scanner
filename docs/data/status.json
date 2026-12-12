@@ -1,7 +1,7 @@
 {
- "last_run": 29950482,
- "last_run_text": "2026-12-11 22:42 NY (manual)",
- "credits_today": 43,
+ "last_run": 29950500,
+ "last_run_text": "2026-12-11 23:00 NY (manual)",
+ "credits_today": 47,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
@@ -177,7 +177,7 @@
    "spread": 1.6,
    "price": 174.036,
    "bar_time": 29950140,
-   "note": "",
+   "note": "Data error: HTTP Error 429: Too Many Requests",
    "eval": {
     "close_time": 29950140,
     "h1_start": 29950080,
@@ -216,6 +216,7 @@
  },
  "open": {},
  "log": [
+  "2026-12-11 23:00 EUR/JPY: data error HTTP Error 429: Too Many Requests",
   "2026-12-06 18:50 GBP/USD: closed TP +13.9p",
   "2026-12-04 13:45 EUR/USD: closed TP +9.5p",
   "2026-12-04 11:44 EUR/USD: SELL opened @ 1.08374",
