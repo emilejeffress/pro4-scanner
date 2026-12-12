@@ -1754,19 +1754,23 @@ function filteredTrades(){
   const p = $("tlPair").value, r = $("tlRes").value;
   return state.btTrades.filter(t => (!p || t.pair===p) && (!r || t.reason===r));
 }
+// lot and dollar result of one trade at the simulator's size (risk % uses the simulated balance when the simulator has run)
+function tradeLot(t){ const S = readSimInputs(); return +S.simRisk > 0 ? (t._lot || 0.01) : (+S.simLot || 0.01); }
+function tradeUSD(t){ return t.pips * pipValueUSD(t.pair, t.entry) * tradeLot(t); }
 function renderTradeList(){
   const list = filteredTrades();
   $("tlCount").textContent = state.btTrades.length ? `${list.length} trades` : "";
-  $("tradeList").innerHTML = list.length ? `<table><tr><th>Signal (M5 close, NY)</th><th>Pair</th><th>Side</th><th>Entry</th><th>SL pips</th><th>TP pips</th><th>Exit</th><th>Exit time</th><th>Result</th><th>Pips</th><th>R</th></tr>
+  $("tradeList").innerHTML = list.length ? `<table><tr><th>Signal (M5 close, NY)</th><th>Pair</th><th>Side</th><th>Entry</th><th>SL pips</th><th>TP pips</th><th>Exit</th><th>Exit time</th><th>Result</th><th>Pips</th><th>Lot</th><th>Profit</th></tr>
     ${list.slice(0,1000).map(t => `<tr><td>${fmtDT(t.t).slice(0,16)}</td><td>${t.pair}</td><td style="color:${t.side==="BUY"?"var(--buy)":"var(--sell)"}">${t.side}</td>
       <td>${fmtP(t.pair,t.entry)}</td><td>${t.slP.toFixed(1)}</td><td>${t.tpP.toFixed(1)}</td><td>${fmtP(t.pair,t.exit)}</td><td>${fmtDT(t.exitT).slice(5,16)}</td>
-      <td>${t.reason}</td><td class="${t.pips>=0?"pos":"neg"}">${sgn(t.pips,1)}</td><td class="${t.R>=0?"pos":"neg"}">${sgn(t.R)}</td></tr>`).join("")}</table>`
+      <td>${t.reason}</td><td class="${t.pips>=0?"pos":"neg"}">${sgn(t.pips,1)}</td><td>${tradeLot(t).toFixed(2)}</td><td class="${t.pips>=0?"pos":"neg"}">${t.pips>=0?"+":""}${money2(tradeUSD(t))}</td></tr>`).join("")}</table>
+    <div class="sub" style="margin-top:6px">Profit uses the account simulator's size (${+readSimInputs().simRisk > 0 ? readSimInputs().simRisk + "% risk per trade" : (+readSimInputs().simLot).toFixed(2) + " lot"}), after spread and commission.</div>`
     : `<div class="sub">No trades to show.</div>`;
 }
 function downloadCSV(){
   const list = filteredTrades();
-  const csv = ["signal_time_NY,pair,side,entry,sl_pips,tp_pips,exit,exit_time_NY,result,pips,R"]
-    .concat(list.map(t => [fmtDT(t.t),t.pair,t.side,fmtP(t.pair,t.entry),t.slP.toFixed(1),t.tpP.toFixed(1),fmtP(t.pair,t.exit),fmtDT(t.exitT),t.reason,t.pips.toFixed(1),t.R.toFixed(3)].join(","))).join("\n");
+  const csv = ["signal_time_NY,pair,side,entry,sl_pips,tp_pips,exit,exit_time_NY,result,pips,R,lot,profit_usd"]
+    .concat(list.map(t => [fmtDT(t.t),t.pair,t.side,fmtP(t.pair,t.entry),t.slP.toFixed(1),t.tpP.toFixed(1),fmtP(t.pair,t.exit),fmtDT(t.exitT),t.reason,t.pips.toFixed(1),t.R.toFixed(3),tradeLot(t).toFixed(2),tradeUSD(t).toFixed(2)].join(","))).join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
   a.download = "pro4_backtest_trades.csv"; document.body.appendChild(a); a.click(); a.remove();
@@ -2349,6 +2353,7 @@ function renderAccountSim(){
   try{ renderAccountSimInner(); }
   catch(err){ $("simOut").innerHTML = `<div class="note" style="border-color:var(--sell)">The simulator hit an error: ${esc(err.message || err)}. Press Run backtest, then Recalculate.</div>`; console.error(err); }
   chartCache = null; try{ drawCurves(); }catch(e){}
+  try{ renderTradeList(); }catch(e){}
 }
 function renderAccountSimInner(){
   const S = readSimInputs();          // always use what's in the boxes right now
