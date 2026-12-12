@@ -1,7 +1,7 @@
 {
- "last_run": 29950567,
- "last_run_text": "2026-12-12 00:07 NY (manual)",
- "credits_today": 5,
+ "last_run": 29950611,
+ "last_run_text": "2026-12-12 00:51 NY (manual)",
+ "credits_today": 10,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
@@ -251,7 +251,8 @@
   "min_tp_pips": 3,
   "lock_at_fraction": 0.6,
   "lock_stop_fraction": 0.55,
-  "skip_jobs_friday": true
+  "skip_jobs_friday": true,
+  "close_losing_after_hours": 30
  },
  "settings": {
   "lot": 0.08,
