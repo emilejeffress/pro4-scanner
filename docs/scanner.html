@@ -95,16 +95,66 @@ code{background:#0b0f14;padding:1px 5px;border-radius:4px}
 <style>
 .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid;border-radius:999px;padding:4px 10px;font-size:13px;min-height:32px;cursor:pointer}
 .chip input{width:18px;height:18px}
-#btTip{display:none;position:absolute;top:8px;background:rgba(15,20,28,.95);border:1px solid #3a4558;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;pointer-events:none;max-width:340px;z-index:5}
+#btTip{display:none;position:absolute;top:8px;background:rgba(15,20,28,.95);border:1px solid #3a4558;border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;pointer-events:none;max-width:460px;z-index:5}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style id="glass-theme">
+/* ===== v3 look: dark glass, sharp edges, drifting chart lines ===== */
+:root{--bg:#04060b;--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.035);--line:rgba(255,255,255,.12);--text:#e6edf6;--muted:#94a3b8;--buy:#a3e635;--sell:#fb7185;--warn:#fbbf24;--accent:#22d3ee;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+body{background:#04060b;font:14px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;perspective:1800px}
+#bgfx{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bgline{position:absolute;left:0;top:0;width:200%;height:100%;animation:drift linear infinite;filter:drop-shadow(0 0 6px rgba(34,211,238,.35));will-change:transform}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body.nofx #bgfx{display:none}
+header,nav,main,.banner{position:relative;z-index:1}
+header,.tab,.card,.note,.stratbox,.stat,.side,.entry,.trade-box,.verdict,#btTip{background:var(--panel);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+header{background:rgba(4,6,11,.55);border-width:0 0 1px;border-radius:0}
+h1{font-size:18px;letter-spacing:.14em;font-weight:700}
+h1 small{letter-spacing:.02em;font-family:var(--mono);font-size:11px;color:#7dd3fc}
+.tab{border-radius:6px;padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 30px 60px -24px rgba(0,0,0,.8)}
+.card{border-radius:6px;transition:transform .35s ease,box-shadow .35s ease}
+.card:hover{transform:translateZ(18px) rotateX(1.5deg);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 36px 60px -22px rgba(0,0,0,.85),0 0 0 1px rgba(34,211,238,.35)}
+.card.sig-buy{border-color:var(--buy);box-shadow:0 0 0 1px var(--buy) inset,0 0 24px -6px rgba(163,230,53,.5)}
+.card.sig-sell{border-color:var(--sell);box-shadow:0 0 0 1px var(--sell) inset,0 0 24px -6px rgba(251,113,133,.5)}
+.stat,.side,.note,.stratbox,.trade-box,.verdict,.entry{border-radius:4px}
+.stat b,.price,.clock,.pill,table,code,.grade{font-family:var(--mono)}
+nav{gap:4px;padding:14px 20px 10px}
+nav button{border-radius:3px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#cbd5e1;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;padding:9px 15px}
+nav button.active{background:var(--accent);color:#04060b;border-color:var(--accent);font-weight:600}
+button{border-radius:3px;background:rgba(255,255,255,.05);border-color:var(--line)}
+button:hover{border-color:var(--accent);box-shadow:0 0 0 1px rgba(34,211,238,.25)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#04060b;font-weight:700;letter-spacing:.04em}
+.pill{border-radius:3px;padding:5px 10px}
+.pill.on{color:var(--buy);border-color:rgba(163,230,53,.5)}
+input,select{background:rgba(4,6,11,.6);border-color:var(--line);border-radius:3px;font-family:var(--mono)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(34,211,238,.25)}
+.section{color:#7dd3fc;font-family:var(--mono);font-size:12px;letter-spacing:.14em}
+canvas{background:rgba(4,6,11,.55);border:1px solid var(--line);border-radius:4px}
+th{font-family:"Space Grotesk",sans-serif;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+th,td{border-bottom-color:rgba(255,255,255,.07)}
+.chip{border-radius:3px!important;background:rgba(255,255,255,.03)}
+.grade{border-radius:3px}
+.bar,.progress{background:rgba(255,255,255,.07);border-radius:0}
+.side.buy .bar i{box-shadow:0 0 8px var(--buy)} .side.sell .bar i{box-shadow:0 0 8px var(--sell)}
+#btTip{border-radius:4px;background:rgba(10,14,22,.82)}
+@media (prefers-reduced-motion: reduce){.bgline{animation:none}.card,.card:hover{transition:none;transform:none}}
 </style>
 </head>
 <body>
+<div id="bgfx" aria-hidden="true">
+<svg class="bgline" viewBox="0 0 2000 1000" preserveAspectRatio="none" aria-hidden="true" style="animation-duration: 70s"><polyline fill="none" stroke="#22d3ee" stroke-opacity=".30" stroke-width="2" vector-effect="non-scaling-stroke" points="0,180 29,176 57,184 86,181 114,176 143,163 171,160 200,176 229,182 257,197 286,200 314,206 343,208 371,185 400,197 429,204 457,211 486,188 514,163 543,151 571,144 600,149 629,148 657,156 686,147 714,151 743,157 771,147 800,172 829,179 857,196 886,188 914,177 943,173 971,171 1000,180 1029,176 1057,184 1086,181 1114,176 1143,163 1171,160 1200,176 1229,182 1257,197 1286,200 1314,206 1343,208 1371,185 1400,197 1429,204 1457,211 1486,188 1514,163 1543,151 1571,144 1600,149 1629,148 1657,156 1686,147 1714,151 1743,157 1771,147 1800,172 1829,179 1857,196 1886,188 1914,177 1943,173 1971,171 2000,180"></polyline></svg>
+<svg class="bgline" viewBox="0 0 2000 1000" preserveAspectRatio="none" aria-hidden="true" style="animation-duration: 95s"><polyline fill="none" stroke="#a78bfa" stroke-opacity=".26" stroke-width="2" vector-effect="non-scaling-stroke" points="0,360 34,367 69,361 103,346 138,339 172,363 207,351 241,358 276,368 310,343 345,346 379,372 414,338 448,334 483,335 517,322 552,334 586,335 621,311 655,328 690,342 724,361 759,390 793,398 828,403 862,382 897,395 931,386 966,380 1000,360 1034,367 1069,361 1103,346 1138,339 1172,363 1207,351 1241,358 1276,368 1310,343 1345,346 1379,372 1414,338 1448,334 1483,335 1517,322 1552,334 1586,335 1621,311 1655,328 1690,342 1724,361 1759,390 1793,398 1828,403 1862,382 1897,395 1931,386 1966,380 2000,360"></polyline></svg>
+<svg class="bgline" viewBox="0 0 2000 1000" preserveAspectRatio="none" aria-hidden="true" style="animation-duration: 60s"><polyline fill="none" stroke="#a3e635" stroke-opacity=".20" stroke-width="2" vector-effect="non-scaling-stroke" points="0,520 24,510 49,505 73,518 98,498 122,484 146,486 171,501 195,506 220,488 244,462 268,466 293,459 317,448 341,458 366,469 390,470 415,473 439,477 463,494 488,500 512,505 537,511 561,495 585,508 610,518 634,523 659,503 683,497 707,506 732,488 756,486 780,496 805,483 829,499 854,505 878,504 902,507 927,514 951,515 976,527 1000,520 1024,510 1049,505 1073,518 1098,498 1122,484 1146,486 1171,501 1195,506 1220,488 1244,462 1268,466 1293,459 1317,448 1341,458 1366,469 1390,470 1415,473 1439,477 1463,494 1488,500 1512,505 1537,511 1561,495 1585,508 1610,518 1634,523 1659,503 1683,497 1707,506 1732,488 1756,486 1780,496 1805,483 1829,499 1854,505 1878,504 1902,507 1927,514 1951,515 1976,527 2000,520"></polyline></svg>
+<svg class="bgline" viewBox="0 0 2000 1000" preserveAspectRatio="none" aria-hidden="true" style="animation-duration: 120s"><polyline fill="none" stroke="#22d3ee" stroke-opacity=".18" stroke-width="2" vector-effect="non-scaling-stroke" points="0,700 37,688 74,707 111,705 148,682 185,700 222,729 259,716 296,683 333,677 370,670 407,660 444,688 481,662 519,687 556,656 593,635 630,646 667,668 704,684 741,688 778,688 815,688 852,698 889,691 926,694 963,703 1000,700 1037,688 1074,707 1111,705 1148,682 1185,700 1222,729 1259,716 1296,683 1333,677 1370,670 1407,660 1444,688 1481,662 1519,687 1556,656 1593,635 1630,646 1667,668 1704,684 1741,688 1778,688 1815,688 1852,698 1889,691 1926,694 1963,703 2000,700"></polyline></svg>
+<svg class="bgline" viewBox="0 0 2000 1000" preserveAspectRatio="none" aria-hidden="true" style="animation-duration: 85s"><polyline fill="none" stroke="#f472b6" stroke-opacity=".16" stroke-width="2" vector-effect="non-scaling-stroke" points="0,860 30,871 61,878 91,909 121,913 152,904 182,897 212,895 242,909 273,902 303,906 333,934 364,892 394,872 424,875 455,880 485,882 515,874 545,883 576,886 606,876 636,913 667,917 697,907 727,904 758,899 788,896 818,851 848,842 879,857 909,837 939,834 970,848 1000,860 1030,871 1061,878 1091,909 1121,913 1152,904 1182,897 1212,895 1242,909 1273,902 1303,906 1333,934 1364,892 1394,872 1424,875 1455,880 1485,882 1515,874 1545,883 1576,886 1606,876 1636,913 1667,917 1697,907 1727,904 1758,899 1788,896 1818,851 1848,842 1879,857 1909,837 1939,834 1970,848 2000,860"></polyline></svg>
+</div>
 <header>
   <h1>PRO4 Reversal <small>live scanner · backtest · strategy lab — signals only</small></h1>
   <div class="hdr-right">
     <span class="clock" id="clock">--</span>
     <span class="pill" id="credits">credits 0/800</span>
     <span class="pill" id="seasonPill" title="Season switch">season: –</span>
+    <button class="small" id="fxBtn" title="Turn the moving background lines on or off">lines on</button>
     <span class="pill" id="runPill">stopped</span>
     <button id="scanNowBtn">Scan now</button>
     <button class="primary" id="startBtn">Start scanner</button>
@@ -185,7 +235,7 @@ code{background:#0b0f14;padding:1px 5px;border-radius:4px}
     <div class="section">3 · Account simulator: what would my account look like?</div>
     <div class="flex">
       <label>Starting balance ($) <input id="simStart" type="number" inputmode="decimal" step="1" min="1" autocomplete="off" style="width:110px"></label>
-      <label>Risk % per trade <input id="simRisk" type="number" inputmode="decimal" step="0.5" min="0" autocomplete="off" style="width:70px" title="0 = use the fixed lot size"></label>
+      <label>Risk % per trade (leave empty to use the lot) <input id="simRisk" placeholder="off" type="number" inputmode="decimal" step="0.5" min="0" autocomplete="off" style="width:70px" title="0 = use the fixed lot size"></label>
       <label>or fixed lot (when risk is 0) <input id="simLot" type="number" inputmode="decimal" step="0.01" min="0.01" autocomplete="off" style="width:90px"></label>
       <label><input id="simSeason" type="checkbox" autocomplete="off"> Season switch</label>
       <label>Leverage 1: <input id="simLev" type="number" inputmode="numeric" step="1" min="1" autocomplete="off" style="width:80px"></label>
@@ -194,8 +244,6 @@ code{background:#0b0f14;padding:1px 5px;border-radius:4px}
       <span class="sub">Changes update instantly. Run the backtest first.</span>
     </div>
     <div id="simOut" style="margin-top:10px"></div>
-    <canvas id="simChart" width="1200" height="300"></canvas>
-    <div class="sub" id="simLegend"></div>
 
     <div class="section">4 · Trade list (check these against your broker's chart)</div>
     <div class="flex">
@@ -1062,10 +1110,11 @@ function load(){
     }
     S.useFixed = true; S.fixedLot = 0.08; S.pairsV = 4;
   }
-  if(S.pairsV === 5){ S.useFixed = true; S.fixedLot = 0.08; S.simRisk = 0; S.simLot = 0.08; S.pairsV = 6; }   // you asked to keep 0.08 lots
+  if(S.pairsV === 6){ S.simRisk = 0; S.pairsV = 7; }   // leftover risk % was overriding the lot box
+  if(S.pairsV === 5){ S.useFixed = true; S.fixedLot = 0.08; S.simRisk = 0; S.simLot = 0.08; S.pairsV = 7; }   // you asked to keep 0.08 lots
   if(S.pairsV < 5){   // one-time: v3 exits (Dec 2026, 23-year re-test): full target + lock +55% at 60%, skip jobs-report Fridays, risk-% sizing
     Object.assign(S.cr, {tpMult:1.0, lockAt:0.6, lockPct:0.55, skipNFP:true});
-    S.useFixed = true; S.fixedLot = 0.08; S.btRange = "120"; S.simRisk = 0; S.simLot = 0.08; S.simSeason = true; S.pairs["EUR/CHF"].on = false; S.pairsV = 6;
+    S.useFixed = true; S.fixedLot = 0.08; S.btRange = "120"; S.simRisk = 0; S.simLot = 0.08; S.simSeason = true; S.pairs["EUR/CHF"].on = false; S.pairsV = 7;
   }
   state.S = S;
   state.active = saved.active || {};
@@ -1567,7 +1616,7 @@ function renderSeason(){
   el.textContent = `season ${s.on ? "ON" : "OFF"} · 12 mo ${sgn(s.r,1)}R`; el.className = "pill" + (s.on ? " on" : " err");
   el.title = `Sum of the strategy's results over the 12 months to ${fmtDT(s.at).slice(0,10)} (${s.n} trades). ON = trade for real. OFF = the MT5 bot paper-trades until it turns positive.`;
 }
-const COLORS = {"EUR/USD":"#4ea1ff","GBP/USD":"#2ecc71","USD/CHF":"#f5b942","USD/JPY":"#c58bff","AUD/USD":"#ff8a65","NZD/USD":"#4dd0e1","USD/CAD":"#e57373","EUR/JPY":"#aed581","GBP/JPY":"#f06292","EUR/GBP":"#90a4ae","AUD/JPY":"#ffd54f","EUR/CHF":"#9575cd","ALL":"#ffffff"};
+const COLORS = {"EUR/USD":"#a78bfa","GBP/USD":"#a3e635","USD/CHF":"#fbbf24","USD/JPY":"#c084fc","AUD/USD":"#fb923c","NZD/USD":"#2dd4bf","USD/CAD":"#f87171","EUR/JPY":"#f472b6","GBP/JPY":"#e879f9","EUR/GBP":"#94a3b8","AUD/JPY":"#facc15","EUR/CHF":"#818cf8","ALL":"#22d3ee"};
 function renderBacktest(){
   $("btStrat").innerHTML = `<b>Current strategy:</b> ${esc(stratLabel())}`;
   renderSeason();
@@ -1672,14 +1721,16 @@ function drawCurves(hoverX){
   series.forEach(s => s.pts.forEach(p => { lo = Math.min(lo, p.bal); hi = Math.max(hi, p.bal); t0 = Math.min(t0, p.t); t1 = Math.max(t1, p.t); }));
   const padL = 78, padR = 16, padT = 14, padB = 30;
   const X = t => padL + (t - t0)/(t1 - t0 || 1)*(W - padL - padR), Y = v => padT + (1 - (v - lo)/(hi - lo || 1))*(H - padT - padB);
-  ctx.font = "12px system-ui"; ctx.lineWidth = 1;
-  for(let g = 0; g <= 6; g++){ const v = lo + (hi - lo)*g/6, y = Y(v); ctx.strokeStyle = "#1f2733"; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillStyle = "#8b98a9"; ctx.fillText(money2(v).replace(".00",""), 4, y + 4); }
+  ctx.font = "12px \"JetBrains Mono\", monospace"; ctx.lineWidth = 1;
+  for(let g = 0; g <= 6; g++){ const v = lo + (hi - lo)*g/6, y = Y(v); ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillStyle = "#8b98a9"; ctx.fillText(money2(v).replace(".00",""), 4, y + 4); }
   const y0 = +fmtDT(t0).slice(0,4), y1 = +fmtDT(t1).slice(0,4), step = Math.max(1, Math.ceil((y1 - y0 + 1)/(W < 600 ? 6 : 14)));
-  for(let y = y0 + 1; y <= y1; y += step){ const ty = Date.UTC(y,0,1)/60000; if(ty < t0 || ty > t1) continue; ctx.strokeStyle = "#1f2733"; ctx.beginPath(); ctx.moveTo(X(ty), padT); ctx.lineTo(X(ty), H - padB); ctx.stroke(); ctx.fillStyle = "#8b98a9"; ctx.fillText(String(y), X(ty) - 14, H - 10); }
+  for(let y = y0 + 1; y <= y1; y += step){ const ty = Date.UTC(y,0,1)/60000; if(ty < t0 || ty > t1) continue; ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.beginPath(); ctx.moveTo(X(ty), padT); ctx.lineTo(X(ty), H - padB); ctx.stroke(); ctx.fillStyle = "#8b98a9"; ctx.fillText(String(y), X(ty) - 14, H - 10); }
   ctx.strokeStyle = "#5a6a80"; ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(padL, Y(start)); ctx.lineTo(W - padR, Y(start)); ctx.stroke(); ctx.setLineDash([]);
   if(lo < 0){ ctx.strokeStyle = "#ff5c5c"; ctx.beginPath(); ctx.moveTo(padL, Y(0)); ctx.lineTo(W - padR, Y(0)); ctx.stroke(); ctx.fillStyle = "#ff5c5c"; ctx.fillText("$0", W - padR - 22, Y(0) - 4); }
-  series.forEach(s => { ctx.strokeStyle = COLORS[s.key]; ctx.lineWidth = s.key === "ALL" ? 2.4 : 1.5; ctx.lineJoin = "round"; ctx.beginPath();
+  series.forEach(s => { ctx.strokeStyle = COLORS[s.key]; ctx.lineWidth = s.key === "ALL" ? 2.6 : 1.5; ctx.lineJoin = "round";
+    ctx.shadowColor = COLORS[s.key]; ctx.shadowBlur = s.key === "ALL" ? 12 : 4; ctx.beginPath();
     s.pts.forEach((p, k) => k ? ctx.lineTo(X(p.t), Y(p.bal)) : ctx.moveTo(X(p.t), Y(p.bal))); ctx.stroke(); });
+  ctx.shadowBlur = 0;
   if(hoverX != null && hoverX >= padL && hoverX <= W - padR){
     const T = t0 + (hoverX - padL)/(W - padL - padR)*(t1 - t0);
     ctx.strokeStyle = "#cfd8e3"; ctx.lineWidth = 1; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(hoverX, padT); ctx.lineTo(hoverX, H - padB); ctx.stroke(); ctx.setLineDash([]);
@@ -1890,6 +1941,10 @@ $("origBtn").onclick = () => { state.S.V = deep(ORIGINAL_V); persist(); fillSett
 $("resetBtn").onclick = () => { const k = state.S.apiKey, n = state.S.ntfy; state.S = deep(DEFAULTS); state.S.apiKey = k; state.S.ntfy = n; fillSettings(); persist(); renderCards(); $("saveStatus").textContent = "Defaults restored (key & topic kept)"; };
 $("testAlertBtn").onclick = () => { unlockAudio(); readSettings(); persist(); alertAll("BUY", "TEST · BUY EUR/USD @ 1.08500 · Grade ?", "This is a test alert from your PRO4 scanner."); };
 $("banner").onclick = () => $("banner").className = "banner";
+// moving background lines: on by default, remembered per browser
+{ let fx = true; try{ fx = localStorage.getItem("pro4.fx") !== "off"; }catch(e){}
+  const applyFx = () => { document.body.classList.toggle("nofx", !fx); $("fxBtn").textContent = fx ? "lines on" : "lines off"; };
+  $("fxBtn").onclick = () => { fx = !fx; try{ localStorage.setItem("pro4.fx", fx ? "on" : "off"); }catch(e){} applyFx(); }; applyFx(); }
 
 load(); fillSettings(); renderCards(); renderLog(); renderBacktest(); renderCacheInfo(); showCredits();
 $("btRange").value = state.S.btRange || "120";
@@ -2199,7 +2254,7 @@ function simSettings(){
   if(S.simSeason == null) S.simSeason = false;
   return S;
 }
-function fillSim(){ const S = simSettings(); $("simStart").value = S.simStart; $("simLot").value = S.simLot; $("simLev").value = S.simLev; $("simTest").checked = !!S.simTest; $("simRisk").value = S.simRisk; $("simSeason").checked = !!S.simSeason; }
+function fillSim(){ const S = simSettings(); $("simStart").value = S.simStart; $("simLot").value = S.simLot; $("simLev").value = S.simLev; $("simTest").checked = !!S.simTest; $("simRisk").value = +S.simRisk > 0 ? S.simRisk : ""; $("simSeason").checked = !!S.simSeason; }
 function marginUSD(pair, price, lot, lev){
   const base = pair.split("/")[0];
   return lot * 100000 * (base === "USD" ? 1 : price * usdPer(pair.split("/")[1])) / lev;   // notional in USD / leverage
@@ -2212,7 +2267,7 @@ function readSimInputs(){
   if(isFinite(lt) && lt > 0) S.simLot = lt;
   if(isFinite(lv) && lv > 0) S.simLev = lv;
   S.simTest = el("simTest").checked;
-  const rk = parseFloat(el("simRisk").value); if(isFinite(rk) && rk >= 0) S.simRisk = rk;
+  const rk = parseFloat(el("simRisk").value); S.simRisk = isFinite(rk) && rk > 0 ? rk : 0;   // empty or 0 = use the fixed lot
   S.simSeason = el("simSeason").checked;
   return S;
 }
@@ -2225,13 +2280,12 @@ function renderAccountSimInner(){
   const S = readSimInputs();          // always use what's in the boxes right now
   const start = +S.simStart || 0, fixLot = +S.simLot || 0, lev = +S.simLev || 500, riskPct = +S.simRisk || 0;
   const {list: trades, skipped: skippedSeason} = simTrades(S);
-  const cv = $("simChart"), ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height);
   if(!trades.length){
     const saved = PAIRS.filter(p => state.cacheMeta[p]).length;
     $("simOut").innerHTML = `<div class="note">${state.btTrades.length ? "No trades for the pairs selected. Tick “Include TEST pairs” or switch pairs on in Settings."
       : saved ? "Press <b>Run backtest</b> above. The simulator replays its trades in dollars."
       : "No history saved on this device yet. Use <b>Download history</b> (step 1), then <b>Run backtest</b>."}</div>`;
-    $("simLegend").textContent = ""; return;
+    return;
   }
   // replay in order of exit time; P/L scales with lot size (pips already include spread + commission)
   const T = trades.slice().sort((a,b) => a.exitT - b.exitT);
@@ -2281,17 +2335,6 @@ function renderAccountSimInner(){
     <div class="sub">Best month ${best[0]}: ${money(best[1])} · Worst month ${worst[0]}: ${money(worst[1])} · ${fmtDT(T[0].t).slice(0,10)} → ${fmtDT(T[T.length-1].exitT).slice(0,10)} · ${riskPct > 0 ? `${riskPct}% risk per trade (average lot ${(lotSum/T.length).toFixed(2)}${minLotN ? `, ${minLotN} trades forced up to the 0.01 minimum` : ""})` : `${fixLot.toFixed(2)} lot`}${S.simSeason ? ` · season switch on: ${skippedSeason} trades skipped while the last 12 months were negative` : ""}</div>
     <div class="sub" style="margin-top:4px">${Object.entries(perPair).map(([p,v]) => `${p}: ${v.n} trades ${v.usd>=0?"+":""}${money(v.usd)}`).join(" · ")}</div>
     ${warn.length ? `<div class="note" style="border-color:var(--warn)">${warn.join("<br>")}</div>` : ""}`;
-  // chart: balance over time
-  const W = cv.width, H = cv.height, pad = 36;
-  const ts = curve.map(p => p.t), bs = curve.map(p => p.b);
-  const t0 = Math.min(...ts), t1 = Math.max(...ts), lo = Math.min(...bs, start), hi = Math.max(...bs, start);
-  const X = t => pad + (t - t0) / (t1 - t0 || 1) * (W - 2*pad), Y = v => H - pad - (v - lo) / (hi - lo || 1) * (H - 2*pad);
-  ctx.strokeStyle = "#2a3342"; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.moveTo(pad, Y(start)); ctx.lineTo(W-pad, Y(start)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = bal >= start ? "#2ecc71" : "#ff5c5c"; ctx.lineWidth = 3; ctx.beginPath();
-  curve.forEach((p,i) => i ? ctx.lineTo(X(p.t), Y(p.b)) : ctx.moveTo(X(p.t), Y(p.b))); ctx.stroke();
-  ctx.fillStyle = "#8b98a9"; ctx.font = "20px system-ui";
-  ctx.fillText(money(hi), 6, Y(hi) + 18); ctx.fillText(money(lo), 6, Y(lo) - 6);
-  $("simLegend").textContent = `Account balance after each trade closes (dashed line = starting balance). Results include spread and $${S.commission}/lot commission. Past results don't guarantee future ones.`;
 }
 ["simStart","simLot","simLev","simTest","simRisk","simSeason"].forEach(id => ["input","change","keyup","blur"].forEach(evt =>
   $(id).addEventListener(evt, () => { renderAccountSim(); persist(); })));
