@@ -142,6 +142,12 @@ body{background:radial-gradient(900px 500px at 80% -10%,rgba(34,211,238,.10),tra
 .grade,.badge,.toast,nav a{border-radius:999px}
 @media (prefers-reduced-motion: reduce){.scanbtn::after{transition:none}.card,.kpi,.trade,.jitem,.scanbtn,.tabs button{transition:none!important;transform:none!important}}
 </style>
+<style id="smooth-theme">
+#bgfx{contain:strict;transform:translateZ(0)}
+.bgline{filter:none!important;backface-visibility:hidden}
+.empty,.trade,.pairs,.kpi,.jitem,.log,details,.card,.stat,.side,.strat,.scanhint,.lv div,.kv span{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(12,17,26,.78)!important}
+.stat,.side,.lv div,.kv span{background:rgba(255,255,255,.05)!important}
+</style>
 </head>
 <body>
 <div id="bgfx" aria-hidden="true">
