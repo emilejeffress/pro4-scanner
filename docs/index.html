@@ -124,6 +124,24 @@ nav a{border-radius:3px}
 .row{border-bottom-color:rgba(255,255,255,.07)}
 @media (prefers-reduced-motion: reduce){.bgline{animation:none}}
 </style>
+<style id="premium-theme">
+/* ===== premium: liquid glass (J) ===== */
+body{background:radial-gradient(900px 500px at 80% -10%,rgba(34,211,238,.10),transparent 60%),#04060b}
+.empty,.trade,.pairs,.kpi,.jitem,.log,details,.card,.strat,.scanhint{border-radius:14px}
+.stat,.side,.lv div,.kv span{border-radius:10px}
+.tabs{display:flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);flex-wrap:wrap;overflow:visible;border-radius:22px}
+.tabs button{border:0!important;border-radius:999px;background:transparent;color:#cbd5e1;min-height:40px;padding:0 15px;font-size:12px;letter-spacing:.1em;transition:background .25s,color .25s,transform .25s}
+.tabs button:hover{background:rgba(255,255,255,.08);color:#fff}
+.tabs button.active{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(214,240,255,.85));color:#04060b;font-weight:600;box-shadow:0 6px 18px -6px rgba(34,211,238,.6)}
+.scanbtn{position:relative;overflow:hidden;color:#e6edf6!important;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:12px;border:1px solid transparent;background:linear-gradient(180deg,rgba(17,25,38,.92),rgba(8,12,20,.92)) padding-box,linear-gradient(120deg,#22d3ee,#a78bfa 50%,#a3e635) border-box;box-shadow:0 14px 36px -16px rgba(34,211,238,.6),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.scanbtn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .7s ease;pointer-events:none}
+.scanbtn:hover,.scanbtn:active{transform:translateY(-3px) rotateX(8deg);box-shadow:0 24px 50px -18px rgba(34,211,238,.75)}
+.scanbtn:hover::after,.scanbtn:active::after{left:120%}
+.card,.kpi,.trade,.jitem{transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
+.card:hover,.kpi:hover,.trade:hover,.jitem:hover{transform:translateY(-3px) rotateX(2deg);border-color:rgba(34,211,238,.4)}
+.grade,.badge,.toast,nav a{border-radius:999px}
+@media (prefers-reduced-motion: reduce){.scanbtn::after{transition:none}.card,.kpi,.trade,.jitem,.scanbtn,.tabs button{transition:none!important;transform:none!important}}
+</style>
 </head>
 <body>
 <div id="bgfx" aria-hidden="true">

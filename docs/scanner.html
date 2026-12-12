@@ -140,6 +140,54 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
 .fmgtip{display:none;position:absolute;top:8px;border-radius:4px;background:rgba(10,14,22,.85);border:1px solid var(--line);padding:8px 10px;font-size:13px;line-height:1.5;pointer-events:none;max-width:460px;z-index:5;backdrop-filter:blur(18px)}
 @media (prefers-reduced-motion: reduce){.bgline{animation:none}.card,.card:hover{transition:none;transform:none}}
 </style>
+<style id="premium-theme">
+/* ===== v3.9 premium: liquid glass (J) + orbital dial (I) ===== */
+body{background:radial-gradient(1200px 600px at 70% -10%,rgba(34,211,238,.10),transparent 60%),#04060b}
+.tab{border-radius:14px}
+.card,.stat,.side,.note,.stratbox,.trade-box,.verdict,.entry{border-radius:12px}
+canvas{border-radius:12px}
+#btTip,.fmgtip{border-radius:10px}
+/* tabs: frosted segmented bar */
+nav{display:flex;justify-content:center;flex-wrap:wrap;padding:16px 20px 12px}
+nav .segwrap{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 40px -20px rgba(0,0,0,.9)}
+nav button{border:0;border-radius:999px;background:transparent;color:#cbd5e1;font-size:12px;letter-spacing:.1em;min-height:40px;padding:0 16px;transition:background .25s,color .25s,transform .25s,box-shadow .25s}
+nav button:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateY(-1px);box-shadow:none;border:0}
+nav button.active{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(214,240,255,.85));color:#04060b;font-weight:600;box-shadow:0 6px 18px -6px rgba(34,211,238,.6)}
+nav button.active:hover{background:#fff;color:#04060b}
+/* regular buttons: glass ghost that lifts */
+button{border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);transition:background .3s,transform .3s,box-shadow .3s,border-color .3s}
+button:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.28);transform:translateY(-2px);box-shadow:0 12px 24px -10px rgba(0,0,0,.85)}
+button:active:not(:disabled){transform:translateY(0) scale(.98)}
+/* main buttons: gradient edge + light sweep + 3D tilt */
+button.primary{position:relative;overflow:hidden;color:#e6edf6;font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px;min-height:46px;padding:0 24px;border-radius:12px;border:1px solid transparent;background:linear-gradient(180deg,rgba(17,25,38,.92),rgba(8,12,20,.92)) padding-box,linear-gradient(120deg,#22d3ee,#a78bfa 50%,#a3e635) border-box;box-shadow:0 14px 36px -16px rgba(34,211,238,.6),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+button.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-20deg);transition:left .7s ease;pointer-events:none}
+button.primary:hover:not(:disabled){transform:translateY(-4px) rotateX(8deg);background:linear-gradient(180deg,rgba(17,25,38,.92),rgba(8,12,20,.92)) padding-box,linear-gradient(120deg,#22d3ee,#a78bfa 50%,#a3e635) border-box;border-color:transparent;box-shadow:0 26px 54px -18px rgba(34,211,238,.75),inset 0 1px 0 rgba(255,255,255,.2)}
+button.primary:hover:not(:disabled)::after{left:120%}
+header button.primary{min-height:38px;padding:0 18px;font-size:12px}
+input,select{border-radius:10px}
+.pill{border-radius:999px;padding:5px 12px}
+/* cards and stats lift and tilt */
+.stat{transition:transform .35s ease,box-shadow .35s ease,border-color .35s}
+.stat:hover{transform:translateY(-4px) rotateX(3deg);border-color:rgba(34,211,238,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 30px 50px -22px rgba(0,0,0,.85),0 0 24px -8px rgba(34,211,238,.4)}
+/* Forward Market Generator hero + orbital dial */
+.fmg-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;padding:26px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.fmg-hero h2{margin:6px 0 10px;font-size:32px;line-height:1.12;letter-spacing:-.01em}
+.fmg-hero p{margin:0;color:#cbd5e1;max-width:620px;line-height:1.6}
+.orb{position:relative;width:200px;height:200px;border-radius:50%;border:0!important;padding:0;cursor:pointer;background:transparent!important;color:#e6edf6;box-shadow:none!important;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.orb .spin{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#22d3ee,#a78bfa,#fbbf24,#22d3ee);animation:orbspin 6s linear infinite;animation-play-state:paused;filter:drop-shadow(0 0 14px rgba(34,211,238,.55))}
+.orb .core{position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#1d2a3c,#070b12 70%);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 -14px 30px rgba(0,0,0,.6),0 20px 40px -10px rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:box-shadow .35s}
+.orb .lbl{font-size:18px;font-weight:700;letter-spacing:.16em}
+.orb .sub2{font-family:var(--mono);font-size:11px;color:#94a3b8;letter-spacing:.1em}
+.orb:hover:not(:disabled){transform:scale(1.05) translateY(-4px)!important}
+.orb:hover .spin,.orb:disabled .spin{animation-play-state:running}
+.orb:disabled .spin{animation-duration:1.2s}
+.orb:disabled{opacity:1}
+.orb:hover .core{box-shadow:inset 0 2px 0 rgba(255,255,255,.25),inset 0 -14px 30px rgba(0,0,0,.5),0 0 60px -6px rgba(34,211,238,.55)}
+.orb:active:not(:disabled){transform:scale(.97)!important}
+@keyframes orbspin{to{transform:rotate(360deg)}}
+@media (max-width:700px){nav .segwrap{border-radius:20px}.fmg-hero{grid-template-columns:1fr;justify-items:center;text-align:center}.fmg-hero h2{font-size:26px}.orb{width:160px;height:160px}.orb .lbl{font-size:15px}nav button{padding:0 12px;font-size:11px}}
+@media (prefers-reduced-motion: reduce){.orb .spin,button.primary::after{animation:none;transition:none}button,.stat,.orb{transition:none!important;transform:none!important}}
+</style>
 </head>
 <body>
 <div id="bgfx" aria-hidden="true">
@@ -153,7 +201,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
   <h1>PRO4 Reversal <small>live scanner · backtest · strategy lab — signals only</small></h1>
   <div class="hdr-right">
     <span class="clock" id="clock">--</span>
-    <span class="pill" id="buildTag" title="Which version of the scanner this is">v3.8 · Dec 12</span>
+    <span class="pill" id="buildTag" title="Which version of the scanner this is">v3.9 · Dec 12</span>
     <span class="pill" id="credits">credits 0/800</span>
     <span class="pill" id="seasonPill" title="Season switch">season: –</span>
     <button class="small" id="fxBtn" title="Turn the moving background lines on or off">lines on</button>
@@ -163,7 +211,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
   </div>
 </header>
 <div class="banner" id="banner" title="click to dismiss"></div>
-<nav>
+<nav><div class="segwrap">
   <button data-tab="live" class="active">Live</button>
   <button data-tab="journal">Paper journal</button>
   <button data-tab="signals">Signals log</button>
@@ -172,6 +220,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
   <button data-tab="fmg">Forward Market Generator</button>
   <button data-tab="settings">Settings</button>
   <button data-tab="help">Setup &amp; notes</button>
+</div>
 </nav>
 <main>
   <!-- LIVE -->
@@ -289,9 +338,16 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
   </section>
 
   <section class="tab" id="tab-fmg">
-    <div class="section" style="margin-top:0">Forward Market Generator</div>
-    <div class="note">Each click builds a brand-new 5-year market from the real Nov 2021 – Nov 2026 hourly prices of your pairs and runs your live strategy on it (your current settings and lot size). It randomly picks one of two ways to build it: <b>Month blocks</b> shuffle 4-week chunks (a steadier market, like the recent years), <b>Week blocks</b> shuffle 1-week chunks (a choppier market where trends break up more, closer to 2016–2021). All pairs use the same chunks, so they still move together. Click it many times: the tally at the bottom shows how often the strategy comes out ahead.</div>
-    <div class="flex" style="margin-top:12px"><button class="primary" id="fmgBtn">Generate a new market</button><span class="sub" id="fmgStatus"></span></div>
+    <div class="fmg-hero">
+      <div>
+        <div class="section" style="margin:0">Forward Market Generator</div>
+        <h2>Spin up a market that hasn’t happened yet.</h2>
+        <p>Each spin reshuffles real Nov 2021 – Nov 2026 price moves of your pairs into a brand-new 5-year path, picking month or week blocks at random, and trades it with your live settings.</p>
+        <div class="sub" id="fmgStatus" style="margin-top:12px"></div>
+      </div>
+      <button class="orb" id="fmgBtn" aria-label="Generate a new market"><span class="spin"></span><span class="core"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12l4-5 3 3 5-7" fill="none" stroke="#22d3ee" stroke-width="1.6"></path></svg><span class="lbl">GENERATE</span><span class="sub2">MONTH ⇄ WEEK</span></span></button>
+    </div>
+    <div class="note" style="margin-top:14px">How it works: each click builds a brand-new 5-year market from the real Nov 2021 – Nov 2026 hourly prices of your pairs and runs your live strategy on it (your current settings and lot size). It randomly picks one of two ways to build it: <b>Month blocks</b> shuffle 4-week chunks (a steadier market, like the recent years), <b>Week blocks</b> shuffle 1-week chunks (a choppier market where trends break up more, closer to 2016–2021). All pairs use the same chunks, so they still move together. Click it many times: the tally at the bottom shows how often the strategy comes out ahead.</div>
     <div id="fmgOut" style="margin-top:12px"></div>
     <div class="note">What it can and can't tell you: every market is made from real price moves of the last 5 years, the period the settings were tuned on, so it shows how much the result depends on luck and the order of events if the market keeps behaving like this. It can't predict a new kind of market. Profit is after spread and commission; the lock is checked on 5-minute steps built from hourly bars, which flatters it slightly.</div>
   </section>
