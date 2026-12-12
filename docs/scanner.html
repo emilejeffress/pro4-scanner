@@ -250,7 +250,7 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
 </div>
 <header class="hdr">
   <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 31,10 31,24 17,32 3,24 3,10" fill="none" stroke="#22d3ee" stroke-width="2"></polygon><path d="M10 21l5-6 4 3 5-7" fill="none" stroke="#a3e635" stroke-width="2"></path></svg>
-    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v3.13</small></h1></div>
+    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v3.14</small></h1></div>
   <div class="hdr-status">
     <span class="clock" id="clock">--</span>
     <span class="pill" id="seasonPill" title="Season switch">season: –</span>
@@ -2554,7 +2554,7 @@ function connorsCard(pair){
   return `<div class="card ${sig}"><h3><span>${pair}</span><span class="st ${st[0]}">${st[1]}</span></h3>
     <div class="price" style="margin-top:2px">${s.price ? fmtP(pair,s.price) : "—"}</div>${mx}
     <div class="sub">Connors RSI-2 · ${cr.ses} NY · ${cr.adx > 0 ? "ADX>" + cr.adx : "no ADX"} · stop ${cr.stopAtr} ATR · ${cr.lockPct > 0 ? `lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "no lock"} · spread ${P.spread}p + $${S.commission}/lot${e && e.nfp ? ' · <b style="color:var(--warn)">jobs-report Friday: skipped</b>' : ""}</div>
-    <div class="sub">${status}</div>${tradeBox}${stats ? `<details class="howto cardmore" data-card="${pair}"${(state.openCards||new Set()).has(pair) ? " open" : ""}><summary>Conditions &amp; numbers</summary><div class="inner">${stats}</div></details>` : ""}
+    <div class="sub">${status}</div>${stats}${tradeBox}
     <div class="bt-line"><span class="grade ${g.cls}">${g.g}</span> ${g.text}</div></div>`;
 }
 
