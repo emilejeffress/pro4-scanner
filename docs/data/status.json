@@ -1,7 +1,7 @@
 {
- "last_run": 29950552,
- "last_run_text": "2026-12-11 23:52 NY (manual)",
- "credits_today": 57,
+ "last_run": 29950567,
+ "last_run_text": "2026-12-12 00:07 NY (manual)",
+ "credits_today": 5,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
