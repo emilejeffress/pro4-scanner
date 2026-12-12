@@ -109,7 +109,7 @@ def run(now=None, fetch=None, notify=None, quiet=False):
         if open_tr:
             for k in range(n):
                 if bars["t"][k] < open_tr["next_t"]: continue
-                res = S.step_trade(open_tr, bars["h"][k], bars["l"][k], bars["c"][k])
+                res = S.step_trade(open_tr, bars["h"][k], bars["l"][k], bars["c"][k], int(bars["t"][k]))
                 open_tr["next_t"] = int(bars["t"][k] + 5)
                 if res:
                     why, px = res; sgn = 1 if open_tr["side"] == "BUY" else -1
@@ -167,6 +167,7 @@ def run(now=None, fetch=None, notify=None, quiet=False):
                                 + f"{S.STRATEGY_NAMES[strat]} signal at the {fmt(tr['signal_time'])[11:]} NY hourly close.\n"
                                 + f"TP {tr['tp']:.{d}f} (+{tr['tp_pips']}p)  SL {tr['sl']:.{d}f} (-{tr['sl_pips']}p)\n"
                                 + (f"LOCK: when price reaches {tr['lock_trig_px']:.{d}f}, move SL to {tr['lock_sl']:.{d}f} (the MT5 bot does this).\n" if "lock_sl" in tr else "")
+                                + (f"TIME: still below entry {tr['cut_h']:.0f}h after entry? Close it (the MT5 bot does this).\n" if tr.get("cut_h") else "")
                                 + f"Lot {lots:.2f}: full win ~ +${win_usd:.2f}, loss ~ -${loss_usd:.2f}.{hold}"), tr["side"])
                         log.append(f"{fmt(now)} {pair}: {tr['side']} opened @ {tr['entry']:.{d}f}")
         if open_tr: state["open"][pair] = open_tr

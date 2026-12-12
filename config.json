@@ -19,7 +19,8 @@
     "min_tp_pips": 3,
     "lock_at_fraction": 0.6,
     "lock_stop_fraction": 0.55,
-    "skip_jobs_friday": true
+    "skip_jobs_friday": true,
+    "close_losing_after_hours": 30
   },
   "pairs": {
     "EUR/USD": {

@@ -3,7 +3,8 @@
 Strategies
   connors      Connors RSI-2 (H1), v3 Dec 2026 (EUR/USD, GBP/USD, USD/CHF, NZD/USD, EUR/JPY).
                Target = full distance to the 5-hour average; once price covers 60% of it, the stop moves to
-               +55% of it. The 1st Friday of the month (US jobs report) is skipped.
+               +55% of it. The 1st Friday of the month (US jobs report) is skipped. A trade still
+               losing 30 hours after entry is closed at the market.
                A pair can override any "strategy" setting with its own "overrides" block in config.json.
   nzd_dip      NZD/USD TEST strategy (paper only until it passes its live test)
   eurchf_stoch EUR/CHF TEST strategy (paper only until it passes its live test)
@@ -216,11 +217,12 @@ def make_trade(F, i, side, entry_bid, cfg, now_t, strat="connors", rates=None):
                 entry=float(entry), sl=float(entry - sgn * sl_p * p), tp=float(entry + sgn * tp_p * p),
                 sl_pips=float(sl_p), tp_pips=float(tp_p), spread=float(spr), comm_pips=float(comm_p),
                 hold_bars=hold, stepped=0, status="OPEN",
+                cut_h=float(st.get("close_losing_after_hours", 0) or 0) if strat == "connors" else 0.0,
                 **({} if lock is None else dict(lock_trig=float(lock[0]), lock_buf=float(lock[1]), locked=False,
                                                lock_trig_px=float(entry + sgn * lock[0] * p), lock_sl=float(entry + sgn * lock[1]))))
 
 
-def step_trade(tr, h, l, c):
+def step_trade(tr, h, l, c, t=None):
     """One 5-minute bar (bid). Time exit on the final bar first (if any), then SL, then TP."""
     sp = tr["spread"]; pp = 1e-2 if "JPY" in tr["pair"] else 1e-4
     stop_name = "LOCK" if tr.get("locked") else "SL"
@@ -234,12 +236,16 @@ def step_trade(tr, h, l, c):
         if "lock_trig" in tr and not tr["locked"] and h - tr["entry"] >= tr["lock_trig"] * pp:
             tr["sl"] = tr["entry"] + tr["lock_buf"]; tr["locked"] = True
             if c <= tr["sl"]: return "LOCK", c                                  # bar closed back below the new stop: out at market
+        if tr.get("cut_h") and t is not None and not tr.get("locked") and t + 5 - tr["signal_time"] >= tr["cut_h"] * 60 and c < tr["entry"]:
+            return "TIME", c                                                    # still losing after the time limit
     else:
         if h + sp >= tr["sl"]: return stop_name, tr["sl"]
         if l + sp <= tr["tp"]: return "TP", tr["tp"]
         if "lock_trig" in tr and not tr["locked"] and tr["entry"] - (l + sp) >= tr["lock_trig"] * pp:
             tr["sl"] = tr["entry"] - tr["lock_buf"]; tr["locked"] = True
             if c + sp >= tr["sl"]: return "LOCK", c + sp
+        if tr.get("cut_h") and t is not None and not tr.get("locked") and t + 5 - tr["signal_time"] >= tr["cut_h"] * 60 and c + sp > tr["entry"]:
+            return "TIME", c + sp
     return None
 
 

@@ -224,7 +224,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
     <div class="flex"><label><b>Test period</b> <select id="btRange" autocomplete="off">
         <option value="276">All 23 years, 2004–2026 (built in)</option><option value="180">Last 15 years (built in)</option><option value="120" selected>Last 10 years (built in, no credits)</option><option value="60">Last 5 years (built in)</option><option value="36">Last 3 years (built in)</option>
         <option value="24">Last 24 months</option><option value="12">Last 12 months</option><option value="9">Last 9 months</option><option value="6">Last 6 months</option><option value="3">Last 3 months</option>
-      </select></label><button class="primary" id="btRunBtn">Run backtest</button><span class="sub" id="btStatus"></span></div>
+      </select></label><label><b>Close losers after</b> <select id="btCut" autocomplete="off"><option value="live">Your setting</option><option value="0">Off (no limit)</option><option value="20">20 hours</option><option value="22">22 hours</option><option value="24">24 hours</option><option value="26">26 hours</option><option value="28">28 hours</option><option value="30">30 hours</option><option value="32">32 hours</option><option value="34">34 hours</option><option value="36">36 hours</option></select></label><button class="primary" id="btRunBtn">Run backtest</button><span class="sub" id="btStatus"></span></div>
     <div class="sub" id="btPeriodNote" style="margin-top:4px"></div>
     <div class="tablewrap" id="btResults"></div>
     <div class="section" style="font-size:14px">Year by year</div>
@@ -250,7 +250,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
     <div class="section">3 · Trade list (check these against your broker's chart)</div>
     <div class="flex">
       <label>Pair <select id="tlPair"><option value="">All</option></select></label>
-      <label>Result <select id="tlRes"><option value="">All</option><option>TP</option><option>LOCK</option><option>SL</option><option>BE</option></select></label>
+      <label>Result <select id="tlRes"><option value="">All</option><option>TP</option><option>LOCK</option><option>TIME</option><option>SL</option><option>BE</option></select></label>
       <button id="csvBtn">Download CSV</button>
       <span class="sub" id="tlCount"></span>
     </div>
@@ -265,6 +265,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
       <label>Account size ($)<input id="ft_acct" type="number" step="1000" value="10000"></label>
       <label>Period<select id="ft_range"><option value="276">All 23 years</option><option value="120" selected>Last 10 years</option><option value="60">Last 5 years</option><option value="36">Last 3 years</option></select></label>
       <label>Give up after (months)<input id="ft_max" type="number" step="1" value="12"></label>
+      <label>Close losers after (test only)<select id="ftCut"><option value="live">Your setting</option><option value="0">Off (no limit)</option><option value="20">20 hours</option><option value="22">22 hours</option><option value="24">24 hours</option><option value="26">26 hours</option><option value="28">28 hours</option><option value="30">30 hours</option><option value="32">32 hours</option><option value="34">34 hours</option><option value="36">36 hours</option></select></label>
       <label class="chk"><input id="ft_season" type="checkbox" checked> Season switch (skip trades while the last 12 months are negative)</label>
     </div>
     <div class="section">Phase 1 (target 10%)</div>
@@ -301,7 +302,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
       <label>Model <select id="s_mode"><option value="connors">Connors RSI-2 (H1): passed testing</option><option value="pro4">PRO4 reversal (failed testing; Lab only)</option></select></label>
       <label>Commission per lot, round trip (USD) <input id="s_commission" type="number" step="0.5"></label>
     </div>
-    <div class="section">Connors RSI-2 settings (tested values: 2.5 · 25 · 07:00-16:00 · 3.0 · 1.0 · 3 · lock 55% at 60% · skip jobs-report Fridays). These apply to EUR/JPY. EUR/USD, GBP/USD, USD/CHF and NZD/USD use their own: no ADX filter, 06:00-16:00, stop 4× ATR (RSI, target and minimum still come from here).</div>
+    <div class="section">Connors RSI-2 settings (tested values: 2.5 · 25 · 07:00-16:00 · 3.0 · 1.0 · 3 · lock 55% at 60% · skip jobs-report Fridays · close losers after 30h). These apply to EUR/JPY. EUR/USD, GBP/USD, USD/CHF and NZD/USD use their own: no ADX filter, 06:00-16:00, stop 4× ATR (RSI, target and minimum still come from here).</div>
     <div class="form">
       <label>RSI(2) threshold (buy below, sell above 100−x) <input id="cr_rsi" type="number"></label>
       <label>Min ADX(14) on H1 <input id="cr_adx" type="number"></label>
@@ -312,6 +313,7 @@ th,td{border-bottom-color:rgba(255,255,255,.07)}
       <label>Lock trigger: % of the way to the target <input id="cr_lockAt" type="number" step="5"></label>
       <label>Lock the stop at % of the way (0 = no lock) <input id="cr_lockPct" type="number" step="5"></label>
       <label><input id="cr_skipNFP" type="checkbox"> Skip jobs-report Fridays (1st Friday of the month)</label>
+      <label>Close a trade still losing after (hours, 0 = off) <input id="cr_cutH" type="number" step="1"></label>
     </div>
     <div class="flex" style="margin-top:8px"><button id="crResetBtn" class="small">Reset Connors to tested values</button></div>
     <div class="section">PRO4 reversal settings (the Lab's "Apply" button fills these)</div>
@@ -420,7 +422,7 @@ const DEFAULTS = {
   // Dec 2026 v3: target = full move back to the 5-hour average; once price is 60% of the way there, the stop
   // moves into profit at 55% of the way ("lock"). Jobs-report Fridays (1st Friday of the month) are skipped.
   // Season switch: real trades only while the last 12 months of this setup's results are positive.
-  cr: {rsi:2.5, adx:25, ses:"07:00-16:00", stopAtr:3.0, tpMult:1.0, minTp:3, lockAt:0.6, lockPct:0.55, skipNFP:true},
+  cr: {rsi:2.5, adx:25, ses:"07:00-16:00", stopAtr:3.0, tpMult:1.0, minTp:3, lockAt:0.6, lockPct:0.55, skipNFP:true, cutLosingH:30},
   pairs:{
     // Group A (6am start, no ADX filter, 4-ATR stop): the 4 pairs that held up in both halves of 24 months
     "EUR/USD":{on:true, tp:10.0, sl:9.0,  atr:14, ses:"07:00-11:00", spread:1.0, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
@@ -695,6 +697,7 @@ function stepTrade(tr, bar, S){
     if(!tr.beDone && bar.h - tr.entry >= trig){ tr.sl = tr.entry + buf; tr.beDone = true;
       if(tr.lockBuf != null && bar.c <= tr.sl) return closeTrade(tr, bar.c, beName, bar.t);      // already back below the new stop: out at market
       return {type:"BE_MOVE", sl:tr.sl, t:bar.t}; }
+    if(tr.cutH && !tr.beDone && bar.t - tr.t + 5 >= tr.cutH*60 && bar.c < tr.entry) return closeTrade(tr, bar.c, "TIME", bar.t);
   } else {
     const ah = bar.h + tr.spr, al = bar.l + tr.spr;
     if(ah >= tr.sl) return closeTrade(tr, tr.sl, tr.beDone?beName:"SL", bar.t);
@@ -702,6 +705,7 @@ function stepTrade(tr, bar, S){
     if(!tr.beDone && tr.entry - al >= trig){ tr.sl = tr.entry - buf; tr.beDone = true;
       if(tr.lockBuf != null && bar.c + tr.spr >= tr.sl) return closeTrade(tr, bar.c + tr.spr, beName, bar.t);
       return {type:"BE_MOVE", sl:tr.sl, t:bar.t}; }
+    if(tr.cutH && !tr.beDone && bar.t - tr.t + 5 >= tr.cutH*60 && bar.c + tr.spr > tr.entry) return closeTrade(tr, bar.c + tr.spr, "TIME", bar.t);
   }
   return null;
 }
@@ -745,11 +749,11 @@ function runStrategy(F, V, S){
 // ---------------- stats ----------------
 function summarize(trades, S, spanMin){
   const n = trades.length;
-  let tp=0, sl=0, be=0, lock=0, wins=0, net=0, sR=0, gw=0, gl=0, needSum=0;
+  let tp=0, sl=0, be=0, lock=0, time=0, wins=0, net=0, sR=0, gw=0, gl=0, needSum=0;
   let streak=0, maxStreak=0, eq=1, peak=1, maxDD=0;
   const curve=[1];
   for(const t of trades){
-    if(t.reason==="TP") tp++; else if(t.reason==="SL") sl++; else if(t.reason==="LOCK") lock++; else be++;
+    if(t.reason==="TP") tp++; else if(t.reason==="SL") sl++; else if(t.reason==="LOCK") lock++; else if(t.reason==="TIME") time++; else be++;
     if(t.R > 0) wins++;
     net += t.pips; sR += t.R; if(t.R>0) gw+=t.R; else gl-=t.R;
     needSum += t.slP/(t.slP+t.tpP);
@@ -758,7 +762,7 @@ function summarize(trades, S, spanMin){
     curve.push(eq);
   }
   const weeks = Math.max(1, (spanMin||0)/(60*24*7));
-  return { trades:n, tp, sl, be, lock, wins, net, avg:n?net/n:0, avgR:n?sR/n:0, sumR:sR,
+  return { trades:n, tp, sl, be, lock, time, wins, net, avg:n?net/n:0, avgR:n?sR/n:0, sumR:sR,
     pf: gl>0 ? gw/gl : (gw>0?Infinity:0), winRate:n?(lock||be ? wins : tp)/n:0, need:n?needSum/n:0,
     maxStreak, maxDD, ret:eq-1, perWeek:n/weeks, curve };
 }
@@ -934,6 +938,7 @@ function makeConnorsTrade(C, i, side, S){
     tr.lockBuf = cr.lockPct * full * pip;                                // new stop: entry + this (locks lockPct of the distance)
     tr.lockTrigPx = entry + d * tr.beTrig * pip; tr.lockSL = entry + d * tr.lockBuf;
   }
+  if(cr.cutLosingH > 0) tr.cutH = cr.cutLosingH;                         // close if still losing this many hours after entry
   return tr;
 }
 function runConnors(C, S){
@@ -950,10 +955,10 @@ function runConnors(C, S){
   }
   return trades;
 }
-const crKey = S => "connors3|" + [S.cr.rsi,S.cr.adx,S.cr.ses,S.cr.stopAtr,S.cr.tpMult,S.cr.minTp,S.cr.lockAt,S.cr.lockPct,S.cr.skipNFP].join("|") + "|" +
+const crKey = S => "connors3|" + [S.cr.rsi,S.cr.adx,S.cr.ses,S.cr.stopAtr,S.cr.tpMult,S.cr.minTp,S.cr.lockAt,S.cr.lockPct,S.cr.skipNFP,S.cr.cutLosingH].join("|") + "|" +
   Object.keys(S.pairs).filter(p => S.pairs[p].cr).map(p => p + JSON.stringify(S.pairs[p].cr)).join(",");
 const crText = cr => `NY ${cr.ses} · RSI2 < ${cr.rsi} / > ${100-cr.rsi} · ${cr.adx > 0 ? "ADX > " + cr.adx : "no ADX filter"} · TP ${Math.round(cr.tpMult*100)}% to 5-SMA · SL ${cr.stopAtr}× ATR` +
-  (cr.lockPct > 0 ? ` · lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "") + (cr.skipNFP ? " · skip jobs-report Fridays" : "");
+  (cr.lockPct > 0 ? ` · lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "") + (cr.skipNFP ? " · skip jobs-report Fridays" : "") + (cr.cutLosingH > 0 ? ` · close losers after ${cr.cutLosingH}h` : "");
 const crLabel = S => {
   const groups = {};
   for(const p of Object.keys(S.pairs)){ if(!S.pairs[p].on || S.pairs[p].strat === "alt") continue; const t = crText(crFor(S, p)); (groups[t] ||= []).push(p); }
@@ -1108,11 +1113,12 @@ function load(){
     }
     S.useFixed = true; S.fixedLot = 0.08; S.pairsV = 4;
   }
-  if(S.pairsV === 6){ S.simRisk = 0; S.pairsV = 7; }   // leftover risk % was overriding the lot box
-  if(S.pairsV === 5){ S.useFixed = true; S.fixedLot = 0.08; S.simRisk = 0; S.simLot = 0.08; S.pairsV = 7; }   // you asked to keep 0.08 lots
+  if(S.pairsV === 7){ S.cr.cutLosingH = 30; S.pairsV = 8; }   // close trades still losing after 30 hours
+  if(S.pairsV === 6){ S.simRisk = 0; S.cr.cutLosingH = 30; S.pairsV = 8; }   // leftover risk % was overriding the lot box
+  if(S.pairsV === 5){ S.useFixed = true; S.fixedLot = 0.08; S.simRisk = 0; S.simLot = 0.08; S.cr.cutLosingH = 30; S.pairsV = 8; }   // you asked to keep 0.08 lots
   if(S.pairsV < 5){   // one-time: v3 exits (Dec 2026, 23-year re-test): full target + lock +55% at 60%, skip jobs-report Fridays, risk-% sizing
     Object.assign(S.cr, {tpMult:1.0, lockAt:0.6, lockPct:0.55, skipNFP:true});
-    S.useFixed = true; S.fixedLot = 0.08; S.btRange = "120"; S.simRisk = 0; S.simLot = 0.08; S.simSeason = true; S.pairs["EUR/CHF"].on = false; S.pairsV = 7;
+    S.useFixed = true; S.fixedLot = 0.08; S.btRange = "120"; S.simRisk = 0; S.simLot = 0.08; S.simSeason = true; S.pairs["EUR/CHF"].on = false; S.cr.cutLosingH = 30; S.pairsV = 8;
   }
   state.S = S;
   state.active = saved.active || {};
@@ -1565,7 +1571,11 @@ async function loadFeatures(devs){
 }
 
 // ---------- backtest ----------
+// time limit used for tests only (Backtest and FTMO tabs share it); the live bot and alerts keep your setting
+function testCutH(){ const v = $("btCut") ? $("btCut").value : "live"; return v === "live" ? (state.S.cr.cutLosingH || 0) : +v; }
+function btS(){ const h = testCutH(); return h === (state.S.cr.cutLosingH || 0) ? state.S : {...state.S, cr: {...state.S.cr, cutLosingH: h}}; }
 async function runBacktest(){
+  const SB = btS(); state.btCutUsed = testCutH();
   // read the menu itself (Chrome can restore an old choice after a refresh without telling the page)
   state.S.btRange = $("btRange").value || "120";
   $("btStatus").textContent = "Running… (23 years takes ~15–30 seconds)"; await sleep(20);
@@ -1576,7 +1586,7 @@ async function runBacktest(){
     const {bars, cutoff, short, src} = h;
     if(short) shortPairs.push(p);
     cutoffs[p] = cutoff; srcs[p] = src;
-    if(bars && bars.length > 3000) feats[p] = isAlt(p) ? buildAlt(bars, p, state.S) : isConnors() ? buildConnors(bars, p, state.S) : buildFeatures(bars, p, state.S, [state.S.V.bbD]);
+    if(bars && bars.length > 3000) feats[p] = isAlt(p) ? buildAlt(bars, p, SB) : isConnors() ? buildConnors(bars, p, SB) : buildFeatures(bars, p, SB, [SB.V.bbD]);
     $("btStatus").textContent = `Running… ${p} ready`; await sleep(0);
   }
   if(!Object.keys(feats).length){ $("btStatus").textContent = "No history available for this period."; return; }
@@ -1584,7 +1594,7 @@ async function runBacktest(){
   for(const p in feats){
     const F = feats[p];
     const from = Math.max(F.m5[0].t, cutoffs[p] ?? -Infinity), to = F.m5[F.m5.length-1].t;
-    const trades = (isAlt(p) ? runAlt(F, state.S) : isConnors() ? runConnors(F, state.S) : runStrategy(F, state.S.V, state.S)).filter(tr => tr.t >= from);
+    const trades = (isAlt(p) ? runAlt(F, SB) : isConnors() ? runConnors(F, SB) : runStrategy(F, SB.V, SB)).filter(tr => tr.t >= from);
     trades.forEach(t => t.pair = t.pair || p);
     const sum = summarize(trades, state.S, to - from);
     state.btCurves[p] = sum.curve; delete sum.curve;
@@ -1597,7 +1607,7 @@ async function runBacktest(){
   persist();
   const lab = {"276":"all 23 years","180":"last 15 years","120":"last 10 years","60":"last 5 years","36":"last 3 years","all":"your downloaded history"}[state.S.btRange] || `last ${state.S.btRange} months`;
   const usedBuiltin = Object.values(srcs).includes("builtin");
-  $("btStatus").textContent = `Done: ${state.btTrades.length} trades over ${lab}${usedBuiltin ? " (built-in hourly data, no credits used)" : ""}.` + (shortPairs.length ? ` Shorter than the period for: ${shortPairs.join(", ")}.` : "");
+  $("btStatus").textContent = `Done: ${state.btTrades.length} trades over ${lab}, ${state.btCutUsed > 0 ? "losers closed after " + state.btCutUsed + "h" : "no time limit"}${SB !== state.S ? " (test only)" : ""}${usedBuiltin ? " (built-in hourly data, no credits used)" : ""}.` + (shortPairs.length ? ` Shorter than the period for: ${shortPairs.join(", ")}.` : "");
   renderBacktest(); renderTradeList(); renderCards(); renderAccountSim();
 }
 // season switch from the backtest trades (main strategy only, TEST pairs excluded)
@@ -1624,18 +1634,18 @@ function renderBacktest(){
   const srcTxt = rows.some(([,r]) => r.src === "builtin") ? "built-in hourly data (Dukascopy) plus anything you downloaded after it" : "your downloaded 5-minute data";
   $("btPeriodNote").innerHTML = `Showing <b>${span.toFixed(1)} months</b> from ${srcTxt}.`;
   const lockMode = rows.some(([,r]) => r.lock > 0);
-  const tot = rows.filter(([p]) => !isAlt(p)).reduce((a,[,r]) => ({n:a.n+r.trades, w:a.w+(r.wins ?? r.tp), tp:a.tp+r.tp, lk:a.lk+(r.lock||0), sl:a.sl+r.sl, sR:a.sR+r.sumR}), {n:0,w:0,tp:0,lk:0,sl:0,sR:0});
-  $("btResults").innerHTML = `<table><tr><th>Pair</th><th>Period</th><th>Trades</th><th>TP</th>${lockMode ? "<th>Lock</th>" : "<th>BE</th>"}<th>SL</th><th>Win rate</th><th>Net pips</th><th>Avg R</th><th>Total R</th><th>PF</th><th>Max SL streak</th><th>Max DD @${state.S.risk}%</th><th>Return @${state.S.risk}%</th><th>Trades/wk</th><th>Grade</th></tr>
+  const tot = rows.filter(([p]) => !isAlt(p)).reduce((a,[,r]) => ({n:a.n+r.trades, w:a.w+(r.wins ?? r.tp), tp:a.tp+r.tp, lk:a.lk+(r.lock||0), tm:a.tm+(r.time||0), sl:a.sl+r.sl, sR:a.sR+r.sumR}), {n:0,w:0,tp:0,lk:0,tm:0,sl:0,sR:0});
+  $("btResults").innerHTML = `<table><tr><th>Pair</th><th>Period</th><th>Trades</th><th>TP</th>${lockMode ? "<th>Lock</th>" : "<th>BE</th>"}<th>Time</th><th>SL</th><th>Win rate</th><th>Net pips</th><th>Avg R</th><th>Total R</th><th>PF</th><th>Max SL streak</th><th>Max DD @${state.S.risk}%</th><th>Return @${state.S.risk}%</th><th>Trades/wk</th><th>Grade</th></tr>
     ${rows.map(([p,r]) => { const g = isAlt(p) ? testGrade(p) : gradeOf(r); return `<tr>
       <td><span style="color:${COLORS[p]}">●</span> ${p}${isAlt(p) ? ' <span class="sub">(TEST)</span>' : ""}</td><td>${fmtDT(r.from).slice(0,10)} → ${fmtDT(r.to).slice(0,10)}</td>
-      <td>${r.trades}</td><td>${r.tp}</td><td>${lockMode ? (r.lock||0) : r.be}</td><td>${r.sl}</td>
+      <td>${r.trades}</td><td>${r.tp}</td><td>${lockMode ? (r.lock||0) : r.be}</td><td>${r.time||0}</td><td>${r.sl}</td>
       <td>${(r.winRate*100).toFixed(1)}%</td>
       <td class="${r.net>=0?"pos":"neg"}">${r.net.toFixed(1)}</td><td class="${r.avgR>=0?"pos":"neg"}">${sgn(r.avgR)}</td><td class="${r.sumR>=0?"pos":"neg"}">${sgn(r.sumR,1)}</td>
       <td>${isFinite(r.pf)?r.pf.toFixed(2):"∞"}</td><td>${r.maxStreak}</td><td>${(r.maxDD*100).toFixed(1)}%</td>
       <td class="${r.ret>=0?"pos":"neg"}">${(r.ret*100).toFixed(1)}%</td><td>${r.perWeek.toFixed(1)}</td>
       <td><span class="grade ${g.cls}">${g.g}</span></td></tr>`; }).join("")}
-    <tr><td><b>All main pairs</b>${rows.some(([p]) => isAlt(p)) ? '<br><span class="sub">TEST pairs not included</span>' : ""}</td><td></td><td><b>${tot.n}</b></td><td><b>${tot.tp}</b></td><td><b>${lockMode ? tot.lk : ""}</b></td><td><b>${tot.sl}</b></td><td><b>${tot.n ? (tot.w/tot.n*100).toFixed(1)+"%" : "–"}</b></td><td></td><td class="${tot.sR>=0?"pos":"neg"}"><b>${tot.n?sgn(tot.sR/tot.n):"–"}</b></td><td class="${tot.sR>=0?"pos":"neg"}"><b>${sgn(tot.sR,1)}</b></td><td colspan="6"></td></tr></table>
-    <div class="sub">${lockMode ? "Lock = the trade reached 60% of the way to the target, then closed at the locked profit. Win rate counts TP + Lock. " : ""}R = profit in units of the stop: −1R is a full stop-loss.</div>`;
+    <tr><td><b>All main pairs</b>${rows.some(([p]) => isAlt(p)) ? '<br><span class="sub">TEST pairs not included</span>' : ""}</td><td></td><td><b>${tot.n}</b></td><td><b>${tot.tp}</b></td><td><b>${lockMode ? tot.lk : ""}</b></td><td><b>${tot.tm}</b></td><td><b>${tot.sl}</b></td><td><b>${tot.n ? (tot.w/tot.n*100).toFixed(1)+"%" : "–"}</b></td><td></td><td class="${tot.sR>=0?"pos":"neg"}"><b>${tot.n?sgn(tot.sR/tot.n):"–"}</b></td><td class="${tot.sR>=0?"pos":"neg"}"><b>${sgn(tot.sR,1)}</b></td><td colspan="6"></td></tr></table>
+    <div class="sub">${lockMode ? "Lock = the trade reached 60% of the way to the target, then closed at the locked profit. Time = still losing when the time limit came, closed at the market. Win rate counts every trade that made money. " : ""}R = profit in units of the stop: −1R is a full stop-loss.</div>`;
   renderYears();
   drawCurves();
 }
@@ -1781,7 +1791,8 @@ async function runFTMO(){
   const b = $("ftRunBtn"); b.disabled = true; $("ftStatus").textContent = "Running the backtest…"; await sleep(20);
   try{
     const range = $("ft_range").value;
-    if(state.S.btRange !== range || !state.btTrades.length){ $("btRange").value = range; await runBacktest(); }
+    $("btCut").value = $("ftCut").value;                       // same time limit for the backtest behind the FTMO test
+    if(state.S.btRange !== range || !state.btTrades.length || state.btCutUsed !== testCutH()){ $("btRange").value = range; await runBacktest(); }
     const acct = +$("ft_acct").value || 10000, maxM = +$("ft_max").value || 12;
     const P = [null, {risk:+$("ft_r1").value, guard:+$("ft_g1").value, open:+$("ft_o1").value, target:0.10},
                      {risk:+$("ft_r2").value, guard:+$("ft_g2").value, open:+$("ft_o2").value, target:0.05}];
@@ -1847,7 +1858,7 @@ async function runFTMO(){
       <div class="section">By start year</div>
       <div class="tablewrap"><table><tr><th>Started in</th><th>Starts</th><th>Passed</th><th>Failed</th><th>Still going</th></tr>
         ${Object.entries(byYear).map(([y,o]) => `<tr><td>${y}</td><td>${o.n}</td><td class="pos">${o.p}</td><td class="${o.f ? "neg" : ""}">${o.f}</td><td>${o.n - o.p - o.f}</td></tr>`).join("")}</table></div>`;
-    $("ftStatus").textContent = `Done: ${n} challenge starts, ${fmtDT(starts[0]).slice(0,7)} → ${fmtDT(starts[starts.length-1]).slice(0,7)}, ${T.length} trades${useSeason ? ", season switch on" : ""}.`;
+    $("ftStatus").textContent = `Done: ${n} challenge starts, ${fmtDT(starts[0]).slice(0,7)} → ${fmtDT(starts[starts.length-1]).slice(0,7)}, ${T.length} trades${useSeason ? ", season switch on" : ""}, losers closed ${state.btCutUsed > 0 ? "after " + state.btCutUsed + "h" : "never"}.`;
   }catch(err){ $("ftStatus").textContent = "Error: " + (err.message || err); console.error(err); }
   finally{ b.disabled = false; }
 }
@@ -1939,7 +1950,7 @@ function fillSettings(){
   FIELDS.forEach(f => { const el = $("s_"+f); if(!el) return; el.type==="checkbox" ? el.checked = !!S[f] : el.value = S[f]; });
   $("s_mode").value = S.mode;
   ["rsi","adx","ses","stopAtr","tpMult","minTp"].forEach(k => $("cr_"+k).value = S.cr[k]);
-  $("cr_lockAt").value = Math.round((S.cr.lockAt||0)*100); $("cr_lockPct").value = Math.round((S.cr.lockPct||0)*100); $("cr_skipNFP").checked = !!S.cr.skipNFP;
+  $("cr_lockAt").value = Math.round((S.cr.lockAt||0)*100); $("cr_lockPct").value = Math.round((S.cr.lockPct||0)*100); $("cr_skipNFP").checked = !!S.cr.skipNFP; $("cr_cutH").value = S.cr.cutLosingH || 0;
   fillSelect("v_ses", SESSIONS, S.V.ses); fillSelect("v_st", STOCHS, S.V.st); fillSelect("v_filter", FILTERS, S.V.filter);
   fillSelect("v_exit", EXITS, S.V.exit); fillSelect("v_be", BES, S.V.be);
   $("v_rsiOS").value = S.V.rsiOS; $("v_rsiOB").value = S.V.rsiOB; $("v_bbD").value = S.V.bbD;
@@ -1965,7 +1976,7 @@ function readSettings(){
   { const a = parseFloat($("cr_lockAt").value), b = parseFloat($("cr_lockPct").value);
     if(isFinite(a)) S.cr.lockAt = a/100; if(isFinite(b)) S.cr.lockPct = b/100;
     if(S.cr.lockPct > 0 && S.cr.lockPct >= S.cr.lockAt) bad.push("lock % must be below the trigger %");
-    S.cr.skipNFP = $("cr_skipNFP").checked; }
+    S.cr.skipNFP = $("cr_skipNFP").checked; const ch = parseFloat($("cr_cutH").value); S.cr.cutLosingH = isFinite(ch) && ch > 0 ? ch : 0; }
   S.cr.ses = $("cr_ses").value.trim(); if(!parseWindow(S.cr.ses)) bad.push("Connors session");
   if(!parseWindow(S.rollover)) bad.push("rollover window");
   PAIRS.forEach(p => { const id = p.replace("/",""), P = S.pairs[p];
@@ -2004,6 +2015,8 @@ $("btRange").onchange = async () => { state.S.btRange = $("btRange").value; pers
 $("dlTestBtn").onclick = () => downloadHistory(TEST_PAIRS);
 $("updBtn").onclick = updateHistory;
 $("btRunBtn").onclick = runBacktest;
+$("btCut").onchange = () => { $("ftCut").value = $("btCut").value; runBacktest(); };
+$("ftCut").onchange = () => { $("btCut").value = $("ftCut").value; };
 $("btChart").addEventListener("mousemove", chartHover); $("btChart").addEventListener("touchmove", e => { chartHover(e); e.preventDefault(); }, {passive:false});
 $("btChart").addEventListener("touchstart", chartHover, {passive:true}); $("btChart").addEventListener("mouseleave", () => drawCurves(null));
 $("tlPair").innerHTML = `<option value="">All</option>` + PAIRS.map(p => `<option>${p}</option>`).join("");
@@ -2207,7 +2220,8 @@ async function scanPairConnors(pair, force){
 `${tr.side} ${pair} (Connors RSI-2) entry ≈ ${fmtP(pair,tr.entry)}
 TP ${fmtP(pair,tr.tp)} (+${tr.tpP.toFixed(1)}p)   SL ${fmtP(pair,tr.sl)} (−${tr.slP.toFixed(1)}p)
 ${tr.lockSL != null ? `LOCK: when price reaches ${fmtP(pair,tr.lockTrigPx)}, move SL to ${fmtP(pair,tr.lockSL)} (locks +${(tr.lockBuf/pipOf(pair)).toFixed(1)}p). The MT5 bot does this for you.` : "Set both and leave it: no breakeven, no manual exit."}
-Season: ${state.season ? (state.season.on ? `ON (last 12 months ${sgn(state.season.r,1)}R)` : `OFF (last 12 months ${sgn(state.season.r,1)}R): the bot is paper-only until it turns positive`) : "not checked yet"}
+${tr.cutH ? `TIME: if it's still below entry ${tr.cutH} hours after entry, close it (the MT5 bot does this).
+` : ""}Season: ${state.season ? (state.season.on ? `ON (last 12 months ${sgn(state.season.r,1)}R)` : `OFF (last 12 months ${sgn(state.season.r,1)}R): the bot is paper-only until it turns positive`) : "not checked yet"}
 Lot ${ls.lots.toFixed(2)} → reward ≈ $${ls.reward.toFixed(2)} / risk ≈ $${ls.risk.toFixed(2)} (${ls.riskPct.toFixed(1)}% of balance${ls.minLot ? ", minimum lot, above your risk %" : ""})
 H1: RSI(2) ${e.rsi2.toFixed(1)} · ADX ${e.adx.toFixed(0)} · ${e.buyAll ? "above" : "below"} 200-hr avg · ATR ${e.atrPips.toFixed(1)}p
 Grade ${g.g}: ${g.text}`;

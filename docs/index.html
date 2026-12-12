@@ -142,7 +142,7 @@ nav a{border-radius:3px}
 <main>
   <div id="err"></div>
   <section class="view active" id="v-live">
-    <div class="strat"><b>Strategies:</b> Connors RSI-2 (H1) on EUR/USD, GBP/USD, USD/CHF, NZD/USD (06:00–16:00 NY) and EUR/JPY (07:00–16:00 NY) · lock +55% at 60% · jobs-report Fridays skipped</div>
+    <div class="strat"><b>Strategies:</b> Connors RSI-2 (H1) on EUR/USD, GBP/USD, USD/CHF, NZD/USD (06:00–16:00 NY) and EUR/JPY (07:00–16:00 NY) · lock +55% at 60% · jobs-report Fridays skipped · losers closed after 30h</div>
     <h2 id="open" style="margin-top:4px">Open paper trades</h2>
     <div id="seasonBox" class="sub" style="margin:6px 0"></div>
     <div id="openList"></div>
@@ -163,7 +163,7 @@ nav a{border-radius:3px}
     <h2>Rules</h2>
     <details open><summary>Connors RSI-2 (v3, Dec 2026)</summary>
     <p>At an hourly close: <b>BUY</b> when price is above its 200-hour average and RSI(2) is below 2.5. <b>SELL</b> when price is below it and RSI(2) is above 97.5. TP = the full distance to the 5-hour average (skip if under 3 pips).</p>
-    <p><b>Lock:</b> once price has covered 60% of the distance to the target, the stop moves into profit at 55% of the distance. The alert gives the exact prices; the MT5 bot moves it for you. <b>Skipped:</b> the 1st Friday of each month (US jobs report).</p>
+    <p><b>Lock:</b> once price has covered 60% of the distance to the target, the stop moves into profit at 55% of the distance. The alert gives the exact prices; the MT5 bot moves it for you. <b>Skipped:</b> the 1st Friday of each month (US jobs report). <b>Time limit:</b> a trade still losing 30 hours after entry is closed, which keeps an average loss to about 3 wins instead of 4–5.</p>
     <p><b>Season switch:</b> the MT5 bot only places real orders while the strategy's last 12 months are positive; otherwise it paper-tracks until they are.</p>
     <p><b>EUR/USD, GBP/USD, USD/CHF, NZD/USD:</b> 06:00–16:00 NY, no ADX filter, SL = 4× hourly ATR.<br><b>EUR/JPY:</b> 07:00–16:00 NY, ADX above 25, SL = 3× hourly ATR.</p>
     <p>Backtest, real 5-minute data (24 months, after costs): 257 trades, about 2.4 a week, 89.5% winners (56 full targets, 178 locked profits, 23 stop-losses), +17.4R. Over 10 years of hourly data: +21.5R, with 2017–2021 negative. Expect live results to be lower.</p></details>
