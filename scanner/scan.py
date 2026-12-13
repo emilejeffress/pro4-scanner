@@ -71,7 +71,8 @@ def run(now=None, fetch=None, notify=None, quiet=False):
     fetch = fetch or (lambda p: fetch_m5(p, os.environ.get("TWELVE_DATA_KEY", "")))
     notify = notify or (lambda title, body, kind: push(title, body, kind, cfg))
     journal = load("journal.json", []); state = load("state.json", {}); status = load("status.json", {})
-    for k in ("last_eval", "open", "credits", "test_state", "rates"): state.setdefault(k, {})
+    for k in ("last_eval", "open", "credits", "test_state", "rates", "extra", "fade", "fade_sig"): state.setdefault(k, {})
+    fc = cfg.get("fade", {}); max_open = max(1, int(cfg.get("max_open_per_pair", 1)))
     st = cfg["strategy"]; day = fmt(now)[:10]
     credits = state["credits"].get(day, 0); log = []; pairs_status = {}
     last_h1_close = int(now // 60) * 60
@@ -82,10 +83,10 @@ def run(now=None, fetch=None, notify=None, quiet=False):
         strat = pc.get("strategy", "connors"); test = bool(pc.get("test"))
         ses = S.parse_window(S.st_for(cfg, pair)["session_ny"] if strat == "connors" else "07:00-16:00")
         info = dict(strategy=S.STRATEGY_NAMES[strat], test=test, spread=pc["spread_pips"])
-        open_tr = state["open"].get(pair)
+        open_tr = state["open"].get(pair); extras = state["extra"].setdefault(pair, []); fd = state["fade"].get(pair)
         needs_eval = (state["last_eval"].get(pair, 0) < last_h1_close and S.in_window(last_h1_close % 1440, ses)
                       and S.market_open(last_h1_close - 5) and now - last_h1_close <= cfg["max_signal_delay_minutes"])
-        if not open_tr and not needs_eval and not force:
+        if not open_tr and not extras and not fd and not needs_eval and not force:
             prev = status.get("pairs", {}).get(pair, {})
             prev.update(info, note="Outside session" if not S.in_window(int(now) % 1440, ses) else "Waiting for the next hourly close")
             pairs_status[pair] = prev; continue
@@ -105,34 +106,86 @@ def run(now=None, fetch=None, notify=None, quiet=False):
         if pair == "GBP/USD": state["rates"]["GBP"] = price
         if pair == "EUR/USD": state["rates"]["EUR"] = price
         rates = state["rates"]; d = S.digits(pair)
-        # --- follow the open paper trade ---
-        if open_tr:
+        def close_out(tr, why, px, k, tag=""):
+            sgn = 1 if tr["side"] == "BUY" else -1
+            pips = sgn * (px - tr["entry"]) / F["pip"] - tr["comm_pips"]
+            pv = S.pip_value_per_lot(pair, px, rates)
+            for jr in journal:
+                if jr["id"] == tr["id"]:
+                    jr.update(status=why, exit=px, exit_time=int(bars["t"][k] + 5), pips=round(pips, 1), R=round(pips / tr["sl_pips"], 3),
+                              usd=round(pips * pv * jr["lots"], 2))
+            tag = tag or ("TEST " if tr.get("test") else "")
+            notify(f"{tag}{pair} {tr['side']} closed: {why} ({pips:+.1f} pips, ${pips * pv * tr['lots']:+.2f})",
+                   f"Entry {tr['entry']:.{d}f} -> exit {px:.{d}f} at {fmt(bars['t'][k] + 5)} NY", "INFO" if pips > 0 else "WARN")
+            log.append(f"{fmt(now)} {pair}: {tag}closed {why} {pips:+.1f}p")
+
+        def follow(tr):
+            """Step a Connors paper trade through the new bars. True if it closed."""
             for k in range(n):
-                if bars["t"][k] < open_tr["next_t"]: continue
-                res = S.step_trade(open_tr, bars["h"][k], bars["l"][k], bars["c"][k], int(bars["t"][k]))
-                open_tr["next_t"] = int(bars["t"][k] + 5)
+                if bars["t"][k] < tr["next_t"]: continue
+                res = S.step_trade(tr, bars["h"][k], bars["l"][k], bars["c"][k], int(bars["t"][k]))
+                tr["next_t"] = int(bars["t"][k] + 5)
                 if res:
-                    why, px = res; sgn = 1 if open_tr["side"] == "BUY" else -1
-                    pips = sgn * (px - open_tr["entry"]) / F["pip"] - open_tr["comm_pips"]
-                    pv = S.pip_value_per_lot(pair, px, rates)
-                    for jr in journal:
-                        if jr["id"] == open_tr["id"]:
-                            jr.update(status=why, exit=px, exit_time=int(bars["t"][k] + 5), pips=round(pips, 1), R=round(pips / open_tr["sl_pips"], 3),
-                                      usd=round(pips * pv * jr["lots"], 2))
-                    tag = "TEST " if open_tr.get("test") else ""
-                    notify(f"{tag}{pair} {open_tr['side']} closed: {why} ({pips:+.1f} pips, ${pips * pv * open_tr['lots']:+.2f})",
-                           f"Entry {open_tr['entry']:.{d}f} -> exit {px:.{d}f} at {fmt(bars['t'][k] + 5)} NY", "INFO" if pips > 0 else "WARN")
-                    log.append(f"{fmt(now)} {pair}: closed {why} {pips:+.1f}p")
-                    state["open"].pop(pair, None); open_tr = None
-                    if test:   # live-test grading for TEST strategies
-                        ts, s = S.test_status(journal, pair); prev = state["test_state"].get(pair, "testing")
-                        if ts != prev:
-                            state["test_state"][pair] = ts
-                            if ts == "passed":
-                                notify(f"{pair} PASSED its live test", f"{s['n']} paper trades, {s['win']:.0%} wins, {s['avgR']:+.2f}R per trade. Its grade is now a letter and alerts no longer say paper only. Start at 0.01-0.03 lot.", "INFO")
-                            elif ts == "failing":
-                                notify(f"{pair} is failing its live test", f"{s['n']} paper trades, {s['win']:.0%} wins, {s['avgR']:+.2f}R per trade. Consider switching it off (config.json: \"on\": false).", "WARN")
-                    break
+                    close_out(tr, res[0], res[1], k, "" if tr is open_tr else "(extra) "); return True
+            return False
+
+        # --- follow the open paper trades (up to max_open_per_pair Connors trades) ---
+        if open_tr and follow(open_tr):
+            state["open"].pop(pair, None); open_tr = None
+            if test:   # live-test grading for TEST strategies
+                ts, s_ = S.test_status(journal, pair); prev = state["test_state"].get(pair, "testing")
+                if ts != prev:
+                    state["test_state"][pair] = ts
+                    if ts == "passed":
+                        notify(f"{pair} PASSED its live test", f"{s_['n']} paper trades, {s_['win']:.0%} wins, {s_['avgR']:+.2f}R per trade. Its grade is now a letter and alerts no longer say paper only. Start at 0.01-0.03 lot.", "INFO")
+                    elif ts == "failing":
+                        notify(f"{pair} is failing its live test", f"{s_['n']} paper trades, {s_['win']:.0%} wins, {s_['avgR']:+.2f}R per trade. Consider switching it off (config.json: \"on\": false).", "WARN")
+        extras[:] = [tr for tr in extras if not follow(tr)]
+        if not open_tr and extras: open_tr = extras.pop(0); state["open"][pair] = open_tr      # the oldest extra becomes the main trade
+
+        # --- 4h fade: pending limit order -> filled -> closed ---
+        spr_px = pc["spread_pips"] * F["pip"]
+        if fd:
+            for k in range(n):
+                t5 = int(bars["t"][k])
+                if t5 < fd["next_t"]: continue
+                fd["next_t"] = t5 + 5
+                if fd["status"] == "PENDING":
+                    if t5 >= fd["valid_until"]:
+                        log.append(f"{fmt(now)} {pair}: 4h fade {fd['side']} LIMIT expired (not filled)")
+                        notify(f"{pair} 4h fade order expired", f"{fd['side']} LIMIT {fd['entry']:.{d}f} was not filled by {fmt(fd['valid_until'])[11:]} NY. Cancel it if it is still in MT5 (the bot does this).", "INFO")
+                        fd = None; break
+                    if t5 >= fd["valid_from"] and S.fade_fill(fd, bars["h"][k], bars["l"][k], spr_px):
+                        fd["status"] = "OPEN"; fd["opened_time"] = t5
+                        journal.insert(0, dict(id=fd["id"], pair=pair, side=fd["side"], strategy="4h fade", test=False, signal_time=fd["signal_time"], opened_time=t5,
+                                               entry=fd["entry"], sl=fd["sl"], tp=fd["tp"], sl_pips=fd["sl_pips"], tp_pips=fd["tp_pips"], lots=fd["lots"], status="OPEN"))
+                        notify(f"{pair} 4h fade FILLED: {fd['side']} @ {fd['entry']:.{d}f}", f"TP {fd['tp']:.{d}f}  SL {fd['sl']:.{d}f}  lot {fd['lots']:.2f}", fd["side"])
+                        log.append(f"{fmt(now)} {pair}: 4h fade {fd['side']} filled @ {fd['entry']:.{d}f}")
+                        continue
+                else:
+                    res = S.fade_step(fd, bars["h"][k], bars["l"][k], spr_px)
+                    if res: close_out(fd, res[0], res[1], k, "4h fade "); fd = None; break
+        if fc.get("on"):
+            FD = S.build_fade(bars, pair); H = FD["H"]; i4 = len(H) - 1
+            while i4 >= 0 and H[i4]["t"] + 240 > now: i4 -= 1          # last COMPLETE 4h candle
+            o = S.fade_order(FD, i4, fc) if i4 >= 16 else None
+            if o and now < o["valid_until"] and state["fade_sig"].get(pair) != o["signal_time"]:
+                state["fade_sig"][pair] = o["signal_time"]
+                if fd:
+                    log.append(f"{fmt(now)} {pair}: 4h fade {o['side']} ignored (one fade per pair already working)")
+                else:
+                    pv = S.pip_value_per_lot(pair, o["entry"], rates); comm_p = cfg["commission_usd_per_lot_round_trip"] / pv; lots = float(fc.get("lot", 0.02))
+                    fd = dict(o, id=f"{o['signal_time']}-{pair.replace('/', '')}-fade", status="PENDING", next_t=int(o["valid_from"]), lots=lots,
+                              comm_pips=float(comm_p), spread=float(spr_px), fade=True, pending=True)
+                    notify(f"4h FADE {o['side']} LIMIT {pair} @ {o['entry']:.{d}f} | TP {o['tp']:.{d}f} | SL {o['sl']:.{d}f}",
+                           f"Brother's 4h fade: place a {o['side']} LIMIT at the 4h signal candle's {'high' if o['side'] == 'SELL' else 'low'} {o['entry']:.{d}f}.\n"
+                           + f"Valid until {fmt(o['valid_until'])[11:]} NY, then cancel it (the MT5 bot places and cancels it).\n"
+                           + f"TP {o['tp']:.{d}f} (+{o['tp_pips']}p)  SL {o['sl']:.{d}f} (-{o['sl_pips']}p)\n"
+                           + f"Lot {lots:.2f}: win ~ +${(o['tp_pips'] - comm_p) * pv * lots:.2f}, loss ~ -${(o['sl_pips'] + comm_p) * pv * lots:.2f}.", o["side"])
+                    log.append(f"{fmt(now)} {pair}: 4h fade {o['side']} LIMIT @ {o['entry']:.{d}f}")
+        if fd: fd["pending"] = fd["status"] == "PENDING"; state["fade"][pair] = fd
+        else: state["fade"].pop(pair, None)
+
         # --- check the newest hourly close ---
         i_sig = None
         for k in range(last, max(-1, last - 15), -1):
@@ -146,8 +199,8 @@ def run(now=None, fetch=None, notify=None, quiet=False):
             if ev and ev["signal"] and late > max_entry:
                 log.append(f"{fmt(now)} {pair}: {ev['signal']} skipped (scan {late:.0f} min late)")
             elif ev and ev["signal"]:
-                if open_tr:
-                    log.append(f"{fmt(now)} {pair}: {ev['signal']} ignored (trade already open)")
+                if open_tr and 1 + len(extras) >= max_open:
+                    log.append(f"{fmt(now)} {pair}: {ev['signal']} ignored ({1 + len(extras)} trades already open)")
                 else:
                     tr = S.make_trade(F, i_sig, ev["signal"], price, cfg, now, strat, rates)
                     if tr is None:
@@ -156,7 +209,8 @@ def run(now=None, fetch=None, notify=None, quiet=False):
                         pv = S.pip_value_per_lot(pair, tr["entry"], rates)
                         lots = cfg.get("fixed_lot") or max(0.01, int(cfg["balance_usd"] * cfg["risk_percent"] / 100 / (tr["sl_pips"] * pv) * 100 + 1e-9) / 100)
                         tr.update(id=f"{tr['signal_time']}-{pair.replace('/', '')}", next_t=int(bars["t"][last] + 5), lots=lots, test=test)
-                        state["open"][pair] = tr
+                        if open_tr: extras.append(tr)
+                        else: state["open"][pair] = tr; open_tr = tr
                         journal.insert(0, dict(id=tr["id"], pair=pair, side=tr["side"], strategy=S.STRATEGY_NAMES[strat], test=test,
                                                signal_time=tr["signal_time"], opened_time=int(now), entry=tr["entry"], sl=tr["sl"], tp=tr["tp"],
                                                sl_pips=tr["sl_pips"], tp_pips=tr["tp_pips"], lots=lots, status="OPEN"))
@@ -171,10 +225,15 @@ def run(now=None, fetch=None, notify=None, quiet=False):
                                 + f"Lot {lots:.2f}: full win ~ +${win_usd:.2f}, loss ~ -${loss_usd:.2f}.{hold}"), tr["side"])
                         log.append(f"{fmt(now)} {pair}: {tr['side']} opened @ {tr['entry']:.{d}f}")
         if open_tr: state["open"][pair] = open_tr
+        state["extra"][pair] = extras
         pairs_status[pair] = dict(info, price=price, bar_time=int(bars["t"][last] + 5), note="", eval=ev)
     state["credits"] = {day: credits}
+    all_open = dict(state["open"])                       # what the phone dashboard lists: main + extra Connors trades + fades
+    for p_, L in state["extra"].items():
+        for q, tr in enumerate(L): all_open[f"{p_} #{q + 2}"] = tr
+    for p_, f_ in state["fade"].items(): all_open[f"{p_} fade"] = f_
     test_info = {p: dict(zip(("state", "stats"), S.test_status(journal, p))) for p, pc in cfg["pairs"].items() if pc.get("on") and pc.get("test")}
-    status = dict(last_run=int(now), last_run_text=fmt(now) + " NY" + (" (manual)" if force else ""), credits_today=credits, pairs=pairs_status, open=state["open"],
+    status = dict(last_run=int(now), last_run_text=fmt(now) + " NY" + (" (manual)" if force else ""), credits_today=credits, pairs=pairs_status, open=all_open,
                   log=(log + status.get("log", []))[:60], tests=test_info, test_rules=S.TEST_RULES, strategy=cfg["strategy"],
                   settings=dict(lot=cfg.get("fixed_lot"), commission=cfg["commission_usd_per_lot_round_trip"]))
     save("journal.json", journal); save("state.json", state); save("status.json", status)

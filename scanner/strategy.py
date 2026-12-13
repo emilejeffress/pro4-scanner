@@ -261,3 +261,66 @@ def test_status(journal, pair):
     elif n >= TEST_RULES["fail_after"] and (win < TEST_RULES["fail_win"] or avgR < 0): st = "failing"
     else: st = "testing"
     return st, dict(n=n, win=win, avgR=avgR)
+
+
+# ---------------- 4h FADE (brother's outside close + rejection, tested version), v4 Dec 2026 ----------------
+# 4h candles start at 17:00 NY (17, 21, 1, 5, 9, 13). Signal candle C (just closed) after B and A:
+#   B closed outside A; colours flip; C is neither inside nor outside B; C poked past B's high (bull) / low (bear)
+#   and closed back inside B; C starts inside the fade window (default 02:00-11:00 NY = the 05:00 and 09:00 candles);
+#   C's range >= min_atr x ATR(14, 4h, Wilder). Above the 17:00 NY daily open -> SELL LIMIT at C's high, else
+#   BUY LIMIT at C's low. Valid during the next 4h candle only. Stop = stop_x x range, target = target_x x stop.
+def agg_4h(bars):
+    out = []
+    for t, o, h, l, c in zip(bars["t"], bars["o"], bars["h"], bars["l"], bars["c"]):
+        k = int((int(t) - 1020) // 240) * 240 + 1020
+        if out and out[-1]["t"] == k:
+            b = out[-1]; b["h"] = max(b["h"], float(h)); b["l"] = min(b["l"], float(l)); b["c"] = float(c)
+        else:
+            out.append(dict(t=k, o=float(o), h=float(h), l=float(l), c=float(c)))
+    return out
+
+
+def build_fade(bars, pair):
+    H = agg_4h(bars); atr = []; do = []; a = 0.0; dk = None; d_open = float("nan")
+    for i, b in enumerate(H):
+        tr = max(b["h"] - b["l"], abs(b["h"] - H[i - 1]["c"]), abs(b["l"] - H[i - 1]["c"])) if i else b["h"] - b["l"]
+        a = (a * 13 + tr) / 14 if i else tr; atr.append(a)
+        d = (b["t"] - 1020) // 1440
+        if d != dk: dk = d; d_open = b["o"]
+        do.append(d_open)
+    return dict(pair=pair, pip=pip(pair), H=H, atr=atr, do=do)
+
+
+def fade_order(F, i, fc):
+    H = F["H"]
+    if i < 16: return None
+    A, B, C = H[i - 2], H[i - 1], H[i]
+    if not (B["c"] > A["h"] or B["c"] < A["l"]): return None
+    p_bull, p_bear, s_bull, s_bear = B["c"] > B["o"], B["c"] < B["o"], C["c"] > C["o"], C["c"] < C["o"]
+    if not ((p_bull and s_bear) or (p_bear and s_bull)): return None
+    if C["h"] < B["h"] and C["l"] > B["l"]: return None
+    if C["h"] > B["h"] and C["l"] < B["l"]: return None
+    if not ((s_bull and C["h"] >= B["h"]) or (s_bear and C["l"] <= B["l"])): return None
+    if not (B["l"] <= C["c"] <= B["h"]): return None
+    if not in_window(C["t"] % 1440, parse_window(fc.get("window_ny", "02:00-11:00"))): return None
+    rg = C["h"] - C["l"]
+    if not (rg >= fc.get("min_atr", 1.25) * F["atr"][i]): return None
+    sell = C["c"] > F["do"][i]; entry = C["h"] if sell else C["l"]; R = fc.get("stop_x", 2.0) * rg; T = fc.get("target_x", 0.75) * R
+    return dict(pair=F["pair"], side="SELL" if sell else "BUY", entry=entry, sl=entry + R if sell else entry - R, tp=entry - T if sell else entry + T,
+                sl_pips=round(R / F["pip"], 1), tp_pips=round(T / F["pip"], 1), valid_from=C["t"] + 240, valid_until=C["t"] + 480, signal_time=C["t"])
+
+
+def fade_fill(o, h, l, spr):
+    """Does a 5-minute bar (bid) fill the limit order? SELL fills on the bid, BUY on the ask."""
+    return h >= o["entry"] if o["side"] == "SELL" else l + spr <= o["entry"]
+
+
+def fade_step(tr, h, l, spr):
+    """SL checked before TP inside a bar, like the backtest."""
+    if tr["side"] == "BUY":
+        if l <= tr["sl"]: return "SL", tr["sl"]
+        if h >= tr["tp"]: return "TP", tr["tp"]
+    else:
+        if h + spr >= tr["sl"]: return "SL", tr["sl"]
+        if l + spr <= tr["tp"]: return "TP", tr["tp"]
+    return None
