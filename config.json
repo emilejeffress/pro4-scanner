@@ -1,13 +1,13 @@
 {
   "dashboard_url": "",
-  "fixed_lot": 0.08,
+  "fixed_lot": 0.03,
   "balance_usd": 250,
   "risk_percent": 5.0,
   "commission_usd_per_lot_round_trip": 10,
   "max_signal_delay_minutes": 45,
   "max_entry_delay_minutes": 45,
   "strategy": {
-    "name": "Connors RSI-2 (H1) v3, Dec 2026",
+    "name": "Connors RSI-2 (H1) v4 + 4h fade, Dec 2026 (real 5-minute data)",
     "session_ny": "07:00-16:00",
     "rollover_block_ny": "16:00-18:00",
     "rsi2_threshold": 2.5,
@@ -66,18 +66,34 @@
     "EUR/JPY": {
       "on": true,
       "spread_pips": 1.6,
-      "strategy": "connors"
+      "strategy": "connors",
+      "overrides": {
+        "rsi2_threshold": 5
+      }
     },
     "EUR/CHF": {
-      "on": false,
+      "on": true,
       "spread_pips": 1.8,
-      "strategy": "eurchf_stoch",
-      "test": true
+      "strategy": "connors"
     },
     "USD/JPY": {
-      "on": false,
+      "on": true,
       "spread_pips": 1.3,
-      "strategy": "connors"
+      "strategy": "connors",
+      "overrides": {
+        "session_ny": "06:00-16:00",
+        "min_adx": 0,
+        "stop_atr_multiple": 4.0
+      }
     }
+  },
+  "max_open_per_pair": 3,
+  "fade": {
+    "on": true,
+    "lot": 0.02,
+    "min_atr": 1.25,
+    "stop_x": 2.0,
+    "target_x": 0.75,
+    "window_ny": "02:00-11:00"
   }
 }
