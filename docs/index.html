@@ -231,12 +231,12 @@ async function load(){
   // open trades
   const op = Object.values(st.open || {});
   $("openList").innerHTML = op.length ? op.map(t => { const d = dg(t.pair), tg = t.test ? testGrade((st.tests||{})[t.pair], rules) : null;
-    return `<div class="trade ${t.side}"><div class="t1"><span style="color:${t.side==="BUY"?"var(--buy)":"var(--sell)"}">${t.side} ${t.pair} ${tg ? tg.badge : ""}</span><span class="meta">lot ${(+t.lots).toFixed(2)}</span></div>
+    return `<div class="trade ${t.side}"><div class="t1"><span style="color:${t.side==="BUY"?"var(--buy)":"var(--sell)"}">${t.side}${t.pending ? " LIMIT" : ""} ${t.pair} ${t.fade ? '<span class="badge b-live">4H FADE</span>' : ""}${tg ? tg.badge : ""}</span><span class="meta">lot ${(+t.lots).toFixed(2)}</span></div>
       <div class="lv"><div onclick="copy('${t.entry.toFixed(d)}')"><b>${t.entry.toFixed(d)}</b><span>entry</span></div>
       <div onclick="copy('${t.tp.toFixed(d)}')"><b class="pos">${t.tp.toFixed(d)}</b><span>TP +${t.tp_pips}p · tap to copy</span></div>
       <div onclick="copy('${t.sl.toFixed(d)}')"><b class="neg">${t.sl.toFixed(d)}</b><span>SL −${t.sl_pips}p · tap to copy</span></div></div>
-      <div class="meta" style="margin-top:8px">Signal ${fmt(t.signal_time)} NY${t.hold_bars ? ` · close by hand after ${t.hold_bars/12}h if neither hits` : ""}</div></div>`; }).join("")
-    : `<div class="empty">No open trades. Signals come at hourly closes, 06:00–16:00 NY (EUR/JPY from 07:00).</div>`;
+      <div class="meta" style="margin-top:8px">${t.pending ? `Pending order · valid until ${fmt(t.valid_until).slice(11)} NY, then cancel` : t.fade ? "4h fade filled" : ""}${t.fade ? " · " : ""}Signal ${fmt(t.signal_time)} NY${t.hold_bars ? ` · close by hand after ${t.hold_bars/12}h if neither hits` : ""}</div></div>`; }).join("")
+    : `<div class="empty">No open trades. Connors signals come at hourly closes, 06:00–16:00 NY (EUR/JPY and EUR/CHF from 07:00); 4h fade orders at 09:00 and 13:00 NY.</div>`;
   // pairs
   const closed = J.filter(j => ["TP","SL","TIME"].includes(j.status));
   $("pairList").innerHTML = Object.entries(st.pairs || {}).map(([pair, ps]) => {

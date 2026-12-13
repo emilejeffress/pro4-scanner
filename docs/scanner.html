@@ -250,7 +250,7 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
 </div>
 <header class="hdr">
   <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 31,10 31,24 17,32 3,24 3,10" fill="none" stroke="#22d3ee" stroke-width="2"></polygon><path d="M10 21l5-6 4 3 5-7" fill="none" stroke="#a3e635" stroke-width="2"></path></svg>
-    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v3.14</small></h1></div>
+    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v4.1</small></h1></div>
   <div class="hdr-status">
     <span class="clock" id="clock">--</span>
     <span class="pill" id="seasonPill" title="Season switch">season: –</span>
@@ -395,12 +395,16 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
       <div>
         <div class="section" style="margin:0">Forward Market Generator</div>
         <h2>Spin up a market that hasn’t happened yet.</h2>
-        <p>Each spin reshuffles real Nov 2021 – Nov 2026 price moves of your pairs into a brand-new 5-year path, picking month or week blocks at random, and trades it with your live settings.</p>
+        <p>Each spin reshuffles real Nov 2021 – Nov 2026 price moves of your pairs into a brand-new path as long as you choose, picking month or week blocks at random, and trades it with your live settings.</p>
+        <div class="flex" style="gap:14px;flex-wrap:wrap;margin-top:16px;align-items:flex-end">
+          <label>Starting amount ($)<br><input id="fmgStart" type="number" min="1" step="10" style="width:130px"></label>
+          <label>Test forward<br><select id="fmgLen"></select></label>
+        </div>
         <div class="sub" id="fmgStatus" style="margin-top:12px"></div>
       </div>
       <button class="orb" id="fmgBtn" aria-label="Generate a new market"><span class="spin"></span><span class="core"><svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12l4-5 3 3 5-7" fill="none" stroke="#22d3ee" stroke-width="1.6"></path></svg><span class="lbl">GENERATE</span><span class="sub2">MONTH ⇄ WEEK</span></span></button>
     </div>
-    <div class="note" style="margin-top:14px">How it works: each click builds a brand-new 5-year market from the real Nov 2021 – Nov 2026 hourly prices of your pairs and runs your live strategy on it (your current settings and lot size). It randomly picks one of two ways to build it: <b>Month blocks</b> shuffle 4-week chunks (a steadier market, like the recent years), <b>Week blocks</b> shuffle 1-week chunks (a choppier market where trends break up more, closer to 2016–2021). All pairs use the same chunks, so they still move together. Click it many times: the tally at the bottom shows how often the strategy comes out ahead.</div>
+    <div class="note" style="margin-top:14px">How it works: each click builds a brand-new market (1 month to 5 years, starting from your amount) from the real Nov 2021 – Nov 2026 hourly prices of your pairs and runs your live strategy on it (your current settings and lot size). It randomly picks one of two ways to build it: <b>Month blocks</b> shuffle 4-week chunks (a steadier market, like the recent years), <b>Week blocks</b> shuffle 1-week chunks (a choppier market where trends break up more, closer to 2016–2021). All pairs use the same chunks, so they still move together. Click it many times: the tally at the bottom shows how often the strategy comes out ahead.</div>
     <div id="fmgOut" style="margin-top:12px"><div class="empty-state"><svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true"><polyline points="2,34 12,28 20,30 30,18 38,22 48,10 62,6" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="4 4"></polyline></svg><div>Press <b>Generate</b> to build your first market.</div><div class="sub">Each spin takes 1–3 seconds. Spin a few times: the tally shows how often the strategy comes out ahead.</div></div></div>
     <div class="note">What it can and can't tell you: every market is made from real price moves of the last 5 years, the period the settings were tuned on, so it shows how much the result depends on luck and the order of events if the market keeps behaving like this. It can't predict a new kind of market. Profit is after spread and commission; the lock is checked on 5-minute steps built from hourly bars, which flatters it slightly.</div>
   </section>
@@ -434,6 +438,10 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
       <label>Lock the stop at % of the way (0 = no lock) <input id="cr_lockPct" type="number" step="5"></label>
       <label><input id="cr_skipNFP" type="checkbox"> Skip jobs-report Fridays (1st Friday of the month)</label>
       <label>Close a trade still losing after (hours, 0 = off) <input id="cr_cutH" type="number" step="1"></label>
+      <label>Connors: max trades open per pair <input id="cr_maxOpen" type="number" step="1" min="1" max="5"></label>
+      <label>Trades per signal (2 = double size, same entry and exits) <input id="s_perSignal" type="number" step="1" min="1" max="2"></label>
+      <label><input id="f_on" type="checkbox"> Brother's 4h fade (second strategy)</label>
+      <label>4h fade lot size <input id="f_lot" type="number" step="0.01" min="0.01"></label>
     </div>
     <div class="flex" style="margin-top:8px"><button id="crResetBtn" class="small">Reset Connors to tested values</button></div>
     <div class="section">PRO4 reversal settings (the Lab's "Apply" button fills these)</div>
@@ -537,7 +545,7 @@ const ORIGINAL_V = {ses:"rules", rsiOS:25, rsiOB:75, bbD:2.2, st:"30", filter:"n
 
 const DEFAULTS = {
   apiKey:"", ntfy:"", sound:true, desktop:true, scanOutside:false, track:true, autoExport:true,
-  balance:250, risk:5, maxLot:10, useFixed:true, fixedLot:0.08,
+  balance:250, risk:5, maxLot:10, useFixed:true, fixedLot:0.03, perSignal:1,
   beTrigger:5.5, beMult:1.0, beExtra:0, commission:10,
   bbP:20, rsiP:8, atrP:14, stK:8, stD:3, stS:3, adxP:14, emaP:200,
   rollover:"16:00-18:00",
@@ -547,19 +555,23 @@ const DEFAULTS = {
   // Dec 2026 v3: target = full move back to the 5-hour average; once price is 60% of the way there, the stop
   // moves into profit at 55% of the way ("lock"). Jobs-report Fridays (1st Friday of the month) are skipped.
   // Season switch: real trades only while the last 12 months of this setup's results are positive.
-  cr: {rsi:2.5, adx:25, ses:"07:00-16:00", stopAtr:3.0, tpMult:1.0, minTp:3, lockAt:0.6, lockPct:0.55, skipNFP:true, cutLosingH:30},
+  // Dec 13 2026 (v4, re-tested on REAL 5-minute data 2016-2026): up to 3 trades per pair at once (maxOpen).
+  cr: {rsi:2.5, adx:25, ses:"07:00-16:00", stopAtr:3.0, tpMult:1.0, minTp:3, lockAt:0.6, lockPct:0.55, skipNFP:true, cutLosingH:30, maxOpen:3},
+  // Brother's 4-hour fade (v4): his SETUP pattern on 4h candles that start 2am-11am NY, signal candle >= 1.25 x ATR(14, 4h).
+  // Price above the day's open -> SELL LIMIT at the signal high; below -> BUY LIMIT at the signal low. Valid for the next 4h candle only.
+  // Stop = 2 x candle height beyond the entry, target = 0.75 x the stop distance. One fade trade per pair at a time.
+  fade: {on:true, lot:0.02, minAtr:1.25, stop:2.0, target:0.75, ses:"02:00-11:00"},
   pairs:{
     // Group A (6am start, no ADX filter, 4-ATR stop): the 4 pairs that held up in both halves of 24 months
     "EUR/USD":{on:true, tp:10.0, sl:9.0,  atr:14, ses:"07:00-11:00", spread:1.0, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
     "GBP/USD":{on:true, tp:12.5, sl:11.0, atr:14, ses:"07:00-11:00", spread:1.4, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
     "USD/CHF":{on:true, tp:8.5,  sl:8.0,  atr:14, ses:"07:00-08:00", spread:1.6, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
     "NZD/USD":{on:true, tp:10,   sl:9,    atr:14, ses:"07:00-11:00", spread:1.6, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
-    // Group B (V2: ADX > 25, 7am start, 3-ATR stop)
-    "EUR/JPY":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6},
-    // TEST strategy (paper only)
-    "EUR/CHF":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8, strat:"alt", test:true},   // TEST: lost ~59R over 10 years, off
-    // off: lost money in the 24-month test
-    "USD/JPY":{on:false, tp:6.5, sl:7.0, atr:14, ses:"21:00-00:00", spread:1.3},
+    "USD/JPY":{on:true, tp:6.5, sl:7.0, atr:14, ses:"07:00-11:00", spread:1.3, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},   // v4: added (real data 2016-2026)
+    // Group B (ADX > 25, 7am start, 3-ATR stop)
+    "EUR/JPY":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6, cr:{rsi:5}},   // v4: RSI(2) < 5 / > 95
+    "EUR/CHF":{on:true, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8},                // v4: Connors group B (the old TEST strategy is retired)
+    // off: lost money on real 5-minute data 2022-2026
     "AUD/USD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.2},
     "USD/CAD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6},
     "GBP/JPY":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:2.5},
@@ -1067,23 +1079,24 @@ function makeConnorsTrade(C, i, side, S){
   return tr;
 }
 function runConnors(C, S){
-  const trades = []; const n = C.m5.length; let free = 0;
+  // up to cr.maxOpen trades per pair at once (v4); each new hourly signal opens one more while there is room
+  const trades = [], n = C.m5.length, open = [], maxOpen = Math.max(1, crFor(S, C.pair).maxOpen || 1);
   for(let i=1;i<n-1;i++){
-    if(i < free || !C.nb[i]) continue;
+    for(let q=open.length-1;q>=0;q--){
+      const tr = open[q], ev = stepTrade(tr, C.m5[i], S);
+      if(ev && ev.type==="CLOSE"){ trades.push({pair:C.pair, side:tr.side, t:tr.t, entry:tr.entry, exit:ev.exit, exitT:ev.t+5, reason:ev.reason, pips:ev.pips, R:ev.R, slP:tr.slP, tpP:tr.tpP}); open.splice(q,1); }
+    }
+    if(open.length >= maxOpen || !C.nb[i]) continue;
     const s = evalConnors(C, i, S, false); if(!s) continue;
     const tr = makeConnorsTrade(C, i, s>0 ? "BUY" : "SELL", S); if(!tr) continue;
-    let ev = null, k = i+1;
-    for(; k<n; k++){ ev = stepTrade(tr, C.m5[k], S); if(ev && ev.type==="CLOSE") break; }
-    if(!ev || ev.type!=="CLOSE") break;
-    trades.push({pair:C.pair, side:tr.side, t:tr.t, entry:tr.entry, exit:ev.exit, exitT:ev.t+5, reason:ev.reason, pips:ev.pips, R:ev.R, slP:tr.slP, tpP:tr.tpP});
-    free = k;
+    open.push(tr);
   }
-  return trades;
+  return trades.sort((a,b) => a.t - b.t);
 }
-const crKey = S => "connors3|" + [S.cr.rsi,S.cr.adx,S.cr.ses,S.cr.stopAtr,S.cr.tpMult,S.cr.minTp,S.cr.lockAt,S.cr.lockPct,S.cr.skipNFP,S.cr.cutLosingH].join("|") + "|" +
+const crKey = S => "connors4|" + [S.cr.rsi,S.cr.adx,S.cr.ses,S.cr.stopAtr,S.cr.tpMult,S.cr.minTp,S.cr.lockAt,S.cr.lockPct,S.cr.skipNFP,S.cr.cutLosingH,S.cr.maxOpen].join("|") + "|" +
   Object.keys(S.pairs).filter(p => S.pairs[p].cr).map(p => p + JSON.stringify(S.pairs[p].cr)).join(",");
 const crText = cr => `NY ${cr.ses} · RSI2 < ${cr.rsi} / > ${100-cr.rsi} · ${cr.adx > 0 ? "ADX > " + cr.adx : "no ADX filter"} · TP ${Math.round(cr.tpMult*100)}% to 5-SMA · SL ${cr.stopAtr}× ATR` +
-  (cr.lockPct > 0 ? ` · lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "") + (cr.skipNFP ? " · skip jobs-report Fridays" : "") + (cr.cutLosingH > 0 ? ` · close losers after ${cr.cutLosingH}h` : "");
+  (cr.lockPct > 0 ? ` · lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "") + (cr.skipNFP ? " · skip jobs-report Fridays" : "") + (cr.cutLosingH > 0 ? ` · close losers after ${cr.cutLosingH}h` : "") + ((cr.maxOpen||1) > 1 ? ` · up to ${cr.maxOpen} trades per pair` : "");
 const crLabel = S => {
   const groups = {};
   for(const p of Object.keys(S.pairs)){ if(!S.pairs[p].on || S.pairs[p].strat === "alt") continue; const t = crText(crFor(S, p)); (groups[t] ||= []).push(p); }
@@ -1107,6 +1120,68 @@ function seasonAt(trades, T){
 }
 if(typeof module !== "undefined") Object.assign(module.exports, {aggregate, smaArr, buildConnors, evalConnors, makeConnorsTrade, runConnors, crKey, crLabel, crFor, crText, isNFPDay, synthM5, seasonAt});
 
+
+// ===================== Brother's 4-hour fade (v4) =====================
+// Pattern (his "Single Outside Close + Rejection" SETUP) on 4h candles aligned to 17:00 NY (= MT5 server H4 at GMT+2/+3):
+// candle B closes outside candle A's range; candle C is the opposite colour, pokes past B's high (bull) / low (bear), closes back
+// inside B, and is neither an inside nor an outside bar. Only C candles that start 02:00-11:00 NY and are >= minAtr x ATR(14, 4h).
+// Trade: C closed above the day's open -> SELL LIMIT at C.high; below -> BUY LIMIT at C.low. Valid during the next 4h candle only.
+// Stop = stop x (C.high - C.low) beyond the entry; target = target x that stop distance.
+function agg4h(m5){
+  const out = [];
+  for(const b of m5){ const k = Math.floor((b.t - 17*60)/240)*240 + 17*60, cur = out[out.length-1];
+    if(cur && cur.t === k){ if(b.h>cur.h) cur.h=b.h; if(b.l<cur.l) cur.l=b.l; cur.c=b.c; } else out.push({t:k, o:b.o, h:b.h, l:b.l, c:b.c}); }
+  return out;
+}
+function buildFade(m5, pair){
+  const H = agg4h(m5), n = H.length, atr = new Float64Array(n), DO = new Float64Array(n);
+  let a = 0, dk = null, dOpen = NaN;
+  for(let i=0;i<n;i++){ const b = H[i], tr = i ? Math.max(b.h-b.l, Math.abs(b.h-H[i-1].c), Math.abs(b.l-H[i-1].c)) : b.h-b.l; a = i ? (a*13+tr)/14 : tr; atr[i] = a;
+    const d = Math.floor((b.t - 17*60)/1440); if(d !== dk){ dk = d; dOpen = b.o; } DO[i] = dOpen; }
+  return {pair, pip:pipOf(pair), m5, H, atr, DO};
+}
+// order for the candle after H[i] (or null)
+function fadeOrder(F, i, S){
+  const f = S.fade || {}, H = F.H; if(i < 16) return null;
+  const A = H[i-2], B = H[i-1], C = H[i];
+  if(!(B.c > A.h || B.c < A.l)) return null;
+  const pBull = B.c > B.o, pBear = B.c < B.o, sBull = C.c > C.o, sBear = C.c < C.o;
+  if(!((pBull && sBear) || (pBear && sBull))) return null;
+  if(C.h < B.h && C.l > B.l) return null; if(C.h > B.h && C.l < B.l) return null;
+  if(!((sBull && C.h >= B.h) || (sBear && C.l <= B.l))) return null;
+  if(!(C.c <= B.h && C.c >= B.l)) return null;
+  const w = parseWindow(f.ses || "02:00-11:00"), startM = ((C.t % 1440) + 1440) % 1440; if(!inWindow(startM, w)) return null;
+  const rg = C.h - C.l; if(!(rg >= (f.minAtr || 1.25) * F.atr[i])) return null;
+  const sell = C.c > F.DO[i], entry = sell ? C.h : C.l, R = (f.stop || 2) * rg;
+  return {pair:F.pair, side: sell ? "SELL" : "BUY", entry, sl: sell ? entry + R : entry - R, tp: sell ? entry - (f.target || 0.75)*R : entry + (f.target || 0.75)*R,
+    slP: R/F.pip, tpP: (f.target || 0.75)*R/F.pip, from: C.t + 240, until: C.t + 480, sigT: C.t, model:"fade"};
+}
+// step a filled fade trade over one 5-minute bar (bid prices; ask = bid + spread)
+function stepFade(tr, bar, spr){
+  if(tr.side === "BUY"){ if(bar.l <= tr.sl) return {exit:tr.sl, reason:"SL"}; if(bar.h >= tr.tp) return {exit:tr.tp, reason:"TP"}; }
+  else { if(bar.h + spr >= tr.sl) return {exit:tr.sl, reason:"SL"}; if(bar.l + spr <= tr.tp) return {exit:tr.tp, reason:"TP"}; }
+  return null;
+}
+function fadeFill(o, bar, spr){ return o.side === "SELL" ? bar.h >= o.entry : bar.l + spr <= o.entry; }
+function runFade(m5, pair, S){
+  const F = buildFade(m5, pair), H = F.H, P = S.pairs[pair] || {}, pip = F.pip, spr = (P.spread || 1.5)*pip, out = [];
+  const idx = new Map(); m5.forEach((b,k) => { const key = Math.floor((b.t - 17*60)/240)*240 + 17*60; if(!idx.has(key)) idx.set(key, k); });
+  let busy = -1;
+  for(let i=16;i<H.length-1;i++){
+    if(H[i+1].t - H[i].t > 240) continue; if(H[i].t <= busy) continue;
+    const o = fadeOrder(F, i, S); if(!o) continue;
+    let k = idx.get(H[i+1].t); if(k == null) continue; const end = H[i+2] ? H[i+2].t : H[i+1].t + 240;
+    let f = -1; for(; k<m5.length && m5[k].t < end; k++) if(fadeFill(o, m5[k], spr)){ f = k; break; }
+    if(f < 0) continue;
+    let ev = null; for(k=f; k<m5.length; k++){ ev = stepFade(o, m5[k], spr); if(ev) break; }
+    if(!ev) break;
+    const commP = (S.commission || 0) / pipValueUSD(pair, o.entry), pips = (o.side==="BUY" ? ev.exit - o.entry : o.entry - ev.exit)/pip - commP;
+    out.push({pair, side:o.side, t:m5[f].t, entry:o.entry, exit:ev.exit, exitT:m5[k].t+5, reason:ev.reason, pips, R:pips/o.slP, slP:o.slP, tpP:o.tpP, model:"fade"});
+    busy = m5[k].t;
+  }
+  return out;
+}
+if(typeof module !== "undefined") Object.assign(module.exports, {agg4h, buildFade, fadeOrder, stepFade, fadeFill, runFade});
 
 // ===================== TEST strategies (paper only) — found in the 2026-11-26 deep dive =====================
 // Passed a locked-data check on only 8-9 trades each, so they are flagged TEST until live results confirm them.
@@ -1226,6 +1301,7 @@ function load(){
   for(const p of Object.keys(sp)) S.pairs[p] = Object.assign(S.pairs[p] || {}, sp[p]);   // per-pair merge keeps new fields
   S.V = Object.assign(deep(ORIGINAL_V), (saved.S && saved.S.V) || {});
   S.cr = Object.assign(deep(DEFAULTS.cr), (saved.S && saved.S.cr) || {});
+  S.fade = Object.assign(deep(DEFAULTS.fade), (saved.S && saved.S.fade) || {});
   if(!saved.S || !saved.S.mode) S.mode = "connors";
   if(!S.pairsV || S.pairsV < 2){ S.pairs["EUR/JPY"].on = true; S.pairsV = 2; }   // one-time: switch on the newly passed pair
   if(S.pairsV < 3){ for(const p of ["NZD/USD","EUR/CHF"]) Object.assign(S.pairs[p], {on:true, strat:"alt", test:true}); S.pairsV = 3; }   // TEST pairs
@@ -1245,8 +1321,15 @@ function load(){
     Object.assign(S.cr, {tpMult:1.0, lockAt:0.6, lockPct:0.55, skipNFP:true});
     S.useFixed = true; S.fixedLot = 0.08; S.btRange = "120"; S.simRisk = 0; S.simLot = 0.08; S.simSeason = true; S.pairs["EUR/CHF"].on = false; S.cr.cutLosingH = 30; S.pairsV = 8;
   }
+  if(S.pairsV === 8){   // one-time: v4 mix (Dec 13 2026, real 5-minute data 2016-2026)
+    for(const p of ["USD/JPY","EUR/JPY","EUR/CHF"]){ const D = DEFAULTS.pairs[p], P = S.pairs[p]; P.on = true; delete P.strat; delete P.test; if(D.cr) P.cr = deep(D.cr); else delete P.cr; P.ses = D.ses; }
+    S.cr.maxOpen = 3; S.fade = deep(DEFAULTS.fade); S.useFixed = true; S.fixedLot = 0.03; S.simLot = 0.03; S.perSignal = 1; S.pairsV = 9;
+  }
   state.S = S;
   state.active = saved.active || {};
+  state.extra = saved.extra || {};          // 2nd and 3rd Connors trades per pair
+  state.fades = saved.fades || {};          // 4h fade: pending order or open trade per pair
+  state.lastFadeSig = saved.lastFadeSig || {};
   state.lastSig = saved.lastSig || {};
   state.journal = saved.journal || [];
   state.autoExportDay = saved.autoExportDay || "";
@@ -1261,7 +1344,7 @@ function load(){
   state.cacheMeta = saved.cacheMeta || {};
 }
 function persist(){
-  lsSet(LS_KEY, {S:state.S, active:state.active, lastSig:state.lastSig, bt:state.bt, log:state.log.slice(0,300), credits:state.credits, cacheMeta:state.cacheMeta, journal:state.journal, autoExportDay:state.autoExportDay, season:state.season, chartHide:state.chartHide});
+  lsSet(LS_KEY, {S:state.S, active:state.active, extra:state.extra, fades:state.fades, lastFadeSig:state.lastFadeSig, lastSig:state.lastSig, bt:state.bt, log:state.log.slice(0,300), credits:state.credits, cacheMeta:state.cacheMeta, journal:state.journal, autoExportDay:state.autoExportDay, season:state.season, chartHide:state.chartHide});
 }
 
 // ---------- IndexedDB cache for history ----------
@@ -1575,7 +1658,7 @@ function sideHTML(cls, title, pct, conds, lbl){
 }
 function renderCards(){
   const S = state.S;
-  $("liveStrat").innerHTML = `<b>Active strategy:</b> ${esc(stratLabel())}`;
+  $("liveStrat").innerHTML = `<b>Active strategy:</b> ${esc(stratLabel())}${state.S.fade && state.S.fade.on ? ` | <b>4h fade</b> (lot ${(+state.S.fade.lot).toFixed(2)}): outside close + rejection on the 05:00 / 09:00 NY 4h candle, range ≥ ${state.S.fade.minAtr}× ATR · SELL LIMIT at its high above the daily open, BUY LIMIT at its low below · valid next 4h candle · stop ${state.S.fade.stop}× range · target ${state.S.fade.target}× stop · one per pair` : ""}${(state.S.perSignal||1) > 1 ? " | 2 trades per signal" : ""}`;
   state.openCards ||= new Set();
   if(!$("cards")._tg){ $("cards")._tg = 1; $("cards").addEventListener("toggle", ev => { const d = ev.target; if(d.dataset && d.dataset.card) d.open ? state.openCards.add(d.dataset.card) : state.openCards.delete(d.dataset.card); }, true); }
   $("cards").innerHTML = PAIRS.filter(p => S.pairs[p].on).map(pair => {
@@ -1603,7 +1686,7 @@ function renderCards(){
       <div class="sub">${status}</div>${stats}${tradeBox}
       <div class="bt-line"><span class="grade ${g.cls}">${g.g}</span> ${g.text}</div></div>`;
   }).join("") || `<div class="sub">No pairs enabled. Turn some on in Settings.</div>`;
-  document.querySelectorAll("[data-clear]").forEach(b => b.onclick = () => { const a = state.active[b.dataset.clear]; if(a) journalVoid(a.jid); delete state.active[b.dataset.clear]; persist(); renderCards(); });
+  document.querySelectorAll("[data-clear]").forEach(b => b.onclick = () => { const k = b.dataset.clear, a = state.active[k]; if(a) journalVoid(a.jid); delete state.active[k]; (state.extra[k] || []).forEach(x => journalVoid(x.jid)); state.extra[k] = []; persist(); renderCards(); });
   const todo = [];
   if(!S.apiKey) todo.push("add your Twelve Data API key");
   if(!S.ntfy) todo.push("set an ntfy topic for phone alerts");
@@ -1725,7 +1808,8 @@ async function runBacktest(){
   for(const p in feats){
     const F = feats[p];
     const from = Math.max(F.m5[0].t, cutoffs[p] ?? -Infinity), to = F.m5[F.m5.length-1].t;
-    const trades = (isAlt(p) ? runAlt(F, SB) : isConnors() ? runConnors(F, SB) : runStrategy(F, SB.V, SB)).filter(tr => tr.t >= from);
+    let trades = (isAlt(p) ? runAlt(F, SB) : isConnors() ? runConnors(F, SB) : runStrategy(F, SB.V, SB)).filter(tr => tr.t >= from);
+    if(isConnors() && !isAlt(p) && SB.fade && SB.fade.on) trades = trades.concat(runFade(F.m5, p, SB).filter(tr => tr.t >= from)).sort((a,b) => a.t - b.t);
     trades.forEach(t => t.pair = t.pair || p);
     const sum = summarize(trades, state.S, to - from);
     state.btCurves[p] = sum.curve; delete sum.curve;
@@ -1738,7 +1822,7 @@ async function runBacktest(){
   persist();
   const lab = {"276":"all 23 years","180":"last 15 years","120":"last 10 years","60":"last 5 years","36":"last 3 years","all":"your downloaded history"}[state.S.btRange] || `last ${state.S.btRange} months`;
   const usedBuiltin = Object.values(srcs).includes("builtin");
-  $("btStatus").textContent = `Done: ${state.btTrades.length} trades over ${lab}, ${state.btCutUsed > 0 ? "losers closed after " + state.btCutUsed + "h" : "no time limit"}${SB !== state.S ? " (test only)" : ""}${usedBuiltin ? " (built-in hourly data, no credits used)" : ""}.` + (shortPairs.length ? ` Shorter than the period for: ${shortPairs.join(", ")}.` : "");
+  $("btStatus").textContent = `Done: ${state.btTrades.length} trades over ${lab}, ${state.btCutUsed > 0 ? "losers closed after " + state.btCutUsed + "h" : "no time limit"}${SB !== state.S ? " (test only)" : ""}${usedBuiltin ? " (built-in hourly data, no credits used; tested on real 5-minute data, results since 2022 came out about 30–40% lower than this)" : ""}.` + (shortPairs.length ? ` Shorter than the period for: ${shortPairs.join(", ")}.` : "");
   renderBacktest(); renderTradeList(); renderCards(); renderAccountSim();
 }
 // season switch from the backtest trades (main strategy only, TEST pairs excluded)
@@ -1818,7 +1902,8 @@ function simTrades(S){
   return {list, skipped};
 }
 function lotFor(S, bal, t){
-  if(!(+S.simRisk > 0)) return +S.simLot || 0.01;
+  if(t.model === "fade" && !(+S.simRisk > 0)) return +((state.S.fade && state.S.fade.lot) || 0.02);
+  if(!(+S.simRisk > 0)) return (+S.simLot || 0.01) * Math.max(1, +state.S.perSignal || 1);
   const pv = pipValueUSD(t.pair, t.entry); const l = Math.floor(Math.max(bal,0)*S.simRisk/100/(t.slP*pv)*100 + 1e-9)/100;
   return Math.max(0.01, l);
 }
@@ -1904,7 +1989,7 @@ function filteredTrades(){
   return state.btTrades.filter(t => (!p || t.pair===p) && (!r || t.reason===r));
 }
 // lot and dollar result of one trade at the simulator's size (risk % uses the simulated balance when the simulator has run)
-function tradeLot(t){ const S = readSimInputs(); return +S.simRisk > 0 ? (t._lot || 0.01) : (+S.simLot || 0.01); }
+function tradeLot(t){ const S = readSimInputs(); if(+S.simRisk > 0) return t._lot || 0.01; return t.model === "fade" ? +((state.S.fade && state.S.fade.lot) || 0.02) : (+S.simLot || 0.01) * Math.max(1, +state.S.perSignal || 1); }
 function tradeUSD(t){ return t.pips * pipValueUSD(t.pair, t.entry) * tradeLot(t); }
 function renderTradeList(){
   const list = filteredTrades();
@@ -1912,7 +1997,7 @@ function renderTradeList(){
   $("tradeList").innerHTML = list.length ? `<table><tr><th>Signal (M5 close, NY)</th><th>Pair</th><th>Side</th><th>Entry</th><th>SL pips</th><th>TP pips</th><th>Exit</th><th>Exit time</th><th>Result</th><th>Pips</th><th>Lot</th><th>Profit</th></tr>
     ${list.slice(0,1000).map(t => `<tr><td>${fmtDT(t.t).slice(0,16)}</td><td>${t.pair}</td><td style="color:${t.side==="BUY"?"var(--buy)":"var(--sell)"}">${t.side}</td>
       <td>${fmtP(t.pair,t.entry)}</td><td>${t.slP.toFixed(1)}</td><td>${t.tpP.toFixed(1)}</td><td>${fmtP(t.pair,t.exit)}</td><td>${fmtDT(t.exitT).slice(5,16)}</td>
-      <td>${t.reason}</td><td class="${t.pips>=0?"pos":"neg"}">${sgn(t.pips,1)}</td><td>${tradeLot(t).toFixed(2)}</td><td class="${t.pips>=0?"pos":"neg"}">${t.pips>=0?"+":""}${money2(tradeUSD(t))}</td></tr>`).join("")}</table>
+      <td>${t.model === "fade" ? "4h FADE " : ""}${t.reason}</td><td class="${t.pips>=0?"pos":"neg"}">${sgn(t.pips,1)}</td><td>${tradeLot(t).toFixed(2)}</td><td class="${t.pips>=0?"pos":"neg"}">${t.pips>=0?"+":""}${money2(tradeUSD(t))}</td></tr>`).join("")}</table>
     <div class="sub" style="margin-top:6px">Profit uses the account simulator's size (${+readSimInputs().simRisk > 0 ? readSimInputs().simRisk + "% risk per trade" : (+readSimInputs().simLot).toFixed(2) + " lot"}), after spread and commission.</div>`
     : `<div class="sub">No trades to show.</div>`;
 }
@@ -2010,6 +2095,9 @@ async function runFTMO(){
 const FMG = {base:null, runs:[]};
 const FMG_START = Date.UTC(2021,10,1)/60000, FMG_END = Date.UTC(2026,10,1)/60000;
 const fmgWeek = t => Math.floor((t/1440 + 4)/7);
+const FMG_LENS = [["1m","1 month",4],["3m","3 months",13],["6m","6 months",26],["1y","1 year",52],["2y","2 years",104],["3y","3 years",156],["5y","5 years",0]];
+function fmgOpts(){ const o = state.S.fmg || {}; const start = Math.max(1, +o.start || 250), len = FMG_LENS.find(x => x[0] === o.len) || FMG_LENS[6]; return {start, len}; }
+function fmgUnit(N){ return N <= 8 ? {w:1, name:"Week", ab:"Wk"} : N <= 52 ? {w:52.18/12, name:"Month", ab:"Mo"} : {w:52.18, name:"Year", ab:"Yr"}; }
 async function fmgBase(){
   if(FMG.base) return FMG.base;
   const pairs = Object.keys(state.S.pairs).filter(p => state.S.pairs[p].on && !isAlt(p));
@@ -2031,27 +2119,33 @@ function fmgBuild(B, p, plan){
     const b = {t: x.t + (tw - sw)*7*1440, o:pc*x.o, h:pc*x.h, l:pc*x.l, c:pc*x.c}; out.push(b); pc = b.c; }
   return out;
 }
-function fmgRun(B, plan){
-  const S = state.S, lot = +S.fixedLot || 0.08; let T = [];
+function fmgRun(B, plan, start){
+  const S = state.S, lot = (+S.fixedLot || 0.03) * Math.max(1, +S.perSignal || 1), flot = +((S.fade && S.fade.lot) || 0.02); let T = [];
+  const N = plan.length, end = FMG_START + N*7*1440;
   for(const p of B.pairs){ if(!B.warm[p]) continue;
-    const C = buildConnors(synthM5(fmgBuild(B, p, plan)), p, S);
-    T = T.concat(runConnors(C, S).filter(t => t.t >= FMG_START).map(t => ({...t, usd: t.pips * pipValueUSD(p, t.entry) * lot}))); }
+    const m5 = synthM5(fmgBuild(B, p, plan)), C = buildConnors(m5, p, S);
+    T = T.concat(runConnors(C, S).filter(t => t.t >= FMG_START && t.exitT <= end).map(t => ({...t, usd: t.pips * pipValueUSD(p, t.entry) * lot, lot})));
+    if(S.fade && S.fade.on) T = T.concat(runFade(m5, p, S).filter(t => t.t >= FMG_START && t.exitT <= end).map(t => ({...t, usd: t.pips * pipValueUSD(p, t.entry) * flot, lot:flot}))); }
   T.sort((a,b) => a.exitT - b.exitT);
-  let bal = 0, peak = 0, dd = 0; const curve = [[FMG_START, 0]], yr = [0,0,0,0,0];
-  for(const t of T){ bal += t.usd; peak = Math.max(peak, bal); dd = Math.max(dd, peak - bal); curve.push([t.exitT, bal]);
-    yr[Math.min(4, Math.floor((t.exitT - FMG_START)/525960))] += t.usd; }
-  let run = 0; T.forEach(t => { run += t.usd; t.bal = run; });
-  return {n:T.length, win: T.filter(t => t.R > 0.02).length / (T.length || 1), usd: bal, dd, curve, yr, lot, trades:T};
+  const U = fmgUnit(N), nb = Math.max(1, Math.round(N / U.w)), yr = new Array(nb).fill(0);
+  let bal = start, peak = start, dd = 0, low = start, blown = null; const curve = [[FMG_START, start]];
+  for(const t of T){ bal += t.usd; t.bal = bal; peak = Math.max(peak, bal); dd = Math.max(dd, peak - bal); low = Math.min(low, bal); curve.push([t.exitT, bal]);
+    if(blown === null && bal <= 0) blown = t.exitT;
+    yr[Math.min(nb - 1, Math.floor((t.exitT - FMG_START)/(U.w*7*1440)))] += t.usd; }
+  return {n:T.length, win: T.filter(t => t.R > 0.02).length / (T.length || 1), usd: bal - start, start, end: bal, low, blown, dd, curve, yr, unit:U, N, lot, flot, trades:T};
 }
 async function runFMG(){
   const b = $("fmgBtn"); b.disabled = true; $("fmgStatus").textContent = "Building a new market…"; await sleep(30);
   try{
     const B = await fmgBase(); if(!B.weeks.length){ $("fmgStatus").textContent = "Built-in history not found in this file."; return; }
-    if(!FMG.real) FMG.real = fmgRun(B, B.weeks.map(w => [w, w]));
-    const mode = Math.random() < 0.5 ? "month" : "week", blk = mode === "month" ? 4 : 1, W = B.weeks, plan = [];
-    for(let i = 0; i < W.length; i += blk){ const j = Math.floor(Math.random()*(W.length - blk)); for(let k = 0; k < blk && i+k < W.length; k++) plan.push([W[i+k], W[j+k]]); }
+    const {start, len} = fmgOpts(), W = B.weeks, N = Math.min(W.length, len[2] || W.length), key = start + "|" + N;
+    if(FMG.key !== key){ FMG.key = key; FMG.runs = []; FMG.real = null; }
+    // "real" = the most recent N weeks as they actually happened
+    if(!FMG.real) FMG.real = fmgRun(B, W.slice(0, N).map((w, i) => [w, W[W.length - N + i]]), start);
+    const mode = N < 8 || Math.random() >= 0.5 ? "week" : "month", blk = mode === "month" ? 4 : 1, plan = [];
+    for(let i = 0; i < N; i += blk){ const j = Math.floor(Math.random()*(W.length - blk)); for(let k = 0; k < blk && i+k < N; k++) plan.push([W[i+k], W[j+k]]); }
     await sleep(10);
-    const r = fmgRun(B, plan); r.mode = mode; FMG.runs.forEach(x => { x.trades = null; }); FMG.runs.push(r);
+    const r = fmgRun(B, plan, start); r.mode = mode; r.lenName = len[2] ? len[1] : "5 years"; FMG.runs.forEach(x => { x.trades = null; }); FMG.runs.push(r);
     renderFMG(r); $("fmgStatus").textContent = `Market #${FMG.runs.length} done.`;
   }catch(err){ $("fmgStatus").textContent = "Error: " + (err.message || err); console.error(err); }
   finally{ b.disabled = false; }
@@ -2060,24 +2154,27 @@ function renderFMG(r){
   const money = v => (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString(), R = FMG.real, all = FMG.runs;
   const prof = all.filter(x => x.usd > 0).length, mo = all.filter(x => x.mode === "month"), wk = all.filter(x => x.mode === "week");
   const med = a => { if(!a.length) return null; const s = a.map(x => x.usd).sort((x,y) => x-y); return s[Math.floor((s.length-1)/2)]; };
-  const label = r.mode === "month" ? "Month blocks · steadier market (4-week chunks shuffled)" : "Week blocks · choppier market (1-week chunks shuffled)";
+  const label = (r.mode === "month" ? "Month blocks · steadier market (4-week chunks shuffled)" : "Week blocks · choppier market (1-week chunks shuffled)") + " · " + r.lenName + " forward";
+  const U = r.unit, ret = v => (v >= 0 ? "+" : "−") + Math.abs(v / r.start * 100).toFixed(0) + "%", lots = `${r.lot.toFixed(2)} lot Connors${state.S.fade && state.S.fade.on ? ` + ${r.flot.toFixed(2)} fade` : ""}`;
   $("fmgOut").innerHTML = `
     <div class="flex" style="margin-bottom:8px"><span class="pill" style="border-color:${r.mode === "month" ? "#22d3ee" : "#fbbf24"};color:${r.mode === "month" ? "#22d3ee" : "#fbbf24"}">${label}</span></div>
     <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-      <div class="stat"><b class="${r.usd >= 0 ? "pos" : "neg"}" style="font-size:20px">${money(r.usd)}</b><span>5-year profit at ${r.lot.toFixed(2)} lot (real history: ${money(R.usd)})</span></div>
+      <div class="stat"><b class="${r.usd >= 0 ? "pos" : "neg"}" style="font-size:20px">${money(r.end)}</b><span>ending balance from ${money(r.start)} (${ret(r.usd)}; real last ${r.lenName}: ${money(R.end)})</span></div>
+      <div class="stat"><b class="${r.usd >= 0 ? "pos" : "neg"}" style="font-size:20px">${money(r.usd)}</b><span>profit at ${lots} (real: ${money(R.usd)})</span></div>
+      <div class="stat"><b class="${r.blown ? "neg" : ""}" style="font-size:20px">${r.blown ? "Blown" : money(r.low)}</b><span>${r.blown ? "account hit $0 in " + fmgWhen(r.blown).split(" · ")[0] : "lowest balance (real: " + money(R.low) + ")"}</span></div>
       <div class="stat"><b style="font-size:20px">${(r.win*100).toFixed(1)}%</b><span>win rate (real: ${(R.win*100).toFixed(1)}%)</span></div>
       <div class="stat"><b style="font-size:20px">${r.n}</b><span>trades (real: ${R.n})</span></div>
       <div class="stat"><b class="neg" style="font-size:20px">${money(-r.dd)}</b><span>worst drop from a high (real: ${money(-R.dd)})</span></div>
-      <div class="stat"><b style="font-size:20px">${r.yr.filter(v => v < 0).length} of 5</b><span>losing years (real: ${R.yr.filter(v => v < 0).length} of 5)</span></div>
+      <div class="stat"><b style="font-size:20px">${r.yr.filter(v => v < 0).length} of ${r.yr.length}</b><span>losing ${U.name.toLowerCase()}s (real: ${R.yr.filter(v => v < 0).length} of ${R.yr.length})</span></div>
     </div>
-    <div class="tablewrap" style="margin-top:10px"><table><tr><th></th>${r.yr.map((_, i) => `<th>Year ${i+1}</th>`).join("")}<th>Total</th></tr>
+    <div class="tablewrap" style="margin-top:10px"><table><tr><th></th>${r.yr.map((_, i) => `<th>${U.name} ${i+1}</th>`).join("")}<th>Total</th></tr>
       <tr><td>This market</td>${r.yr.map(v => `<td class="${v >= 0 ? "pos" : "neg"}">${money(v)}</td>`).join("")}<td class="${r.usd >= 0 ? "pos" : "neg"}"><b>${money(r.usd)}</b></td></tr>
-      <tr><td>Real last 5 years</td>${R.yr.map(v => `<td class="${v >= 0 ? "pos" : "neg"}">${money(v)}</td>`).join("")}<td><b>${money(R.usd)}</b></td></tr></table></div>
+      <tr><td>Real last ${r.lenName}</td>${R.yr.map(v => `<td class="${v >= 0 ? "pos" : "neg"}">${money(v)}</td>`).join("")}<td><b>${money(R.usd)}</b></td></tr></table></div>
     <div style="position:relative;margin-top:12px"><canvas id="fmgChart" style="width:100%;height:${innerWidth < 700 ? 420 : 560}px;display:block;cursor:crosshair"></canvas><div id="fmgTip" class="fmgtip"></div></div>
-    <div class="sub" style="margin-top:4px"><span style="color:${r.mode === "month" ? "#22d3ee" : "#fbbf24"}">━</span> this market &nbsp; <span style="color:#64748b">━</span> real Nov 2021 – Nov 2026 &nbsp; <span style="color:#334155">━</span> your earlier markets</div>
+    <div class="sub" style="margin-top:4px"><span style="color:${r.mode === "month" ? "#22d3ee" : "#fbbf24"}">━</span> this market &nbsp; <span style="color:#64748b">━</span> real last ${r.lenName} &nbsp; <span style="color:#334155">━</span> your earlier markets</div>
     <div class="section">All markets so far (this session)</div>
     <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
-      <div class="stat"><b style="font-size:20px">${all.length}</b><span>markets generated (${mo.length} month, ${wk.length} week)</span></div>
+      <div class="stat"><b style="font-size:20px">${all.length}</b><span>${r.lenName} markets from ${money(r.start)} (${mo.length} month, ${wk.length} week blocks)</span></div>
       <div class="stat"><b class="${prof/all.length >= 0.5 ? "pos" : "neg"}" style="font-size:20px">${Math.round(prof/all.length*100)}%</b><span>ended in profit (${prof} of ${all.length})</span></div>
       <div class="stat"><b style="font-size:20px">${mo.length ? money(med(mo)) : "–"}</b><span>middle result, month blocks</span></div>
       <div class="stat"><b style="font-size:20px">${wk.length ? money(med(wk)) : "–"}</b><span>middle result, week blocks</span></div>
@@ -2092,16 +2189,16 @@ function renderFMG(r){
   $("fmgPair").onchange = $("fmgReason").onchange = renderFMGTrades; $("fmgCsv").onclick = fmgCSV;
   renderFMGTrades(); drawFMG(r);
 }
-const fmgWhen = t => `Yr ${Math.min(5, Math.floor((t - FMG_START)/525960) + 1)} · ${fmtDT(t).slice(5,16)}`;
+const fmgWhen = t => { const r = FMG.runs[FMG.runs.length-1], U = r ? r.unit : fmgUnit(260); return `${U.ab} ${Math.floor((t - FMG_START)/(U.w*7*1440)) + 1} · ${fmtDT(t).slice(5,16)}`; };
 function fmgList(){ const r = FMG.runs[FMG.runs.length-1]; if(!r || !r.trades) return []; const p = $("fmgPair").value, q = $("fmgReason").value; return r.trades.filter(t => (!p || t.pair === p) && (!q || t.reason === q)); }
 function renderFMGTrades(){
-  const L = fmgList(), r = FMG.runs[FMG.runs.length-1], m2 = v => (v < 0 ? "−$" : "+$") + Math.abs(v).toFixed(2);
+  const L = fmgList(), r = FMG.runs[FMG.runs.length-1], lots = r ? `${r.lot.toFixed(2)} lot Connors${state.S.fade && state.S.fade.on ? ` + ${r.flot.toFixed(2)} fade` : ""}` : "", m2 = v => (v < 0 ? "−$" : "+$") + Math.abs(v).toFixed(2);
   $("fmgCount").textContent = `${L.length} trades · ${L.filter(t => t.R > 0.02).length} wins · ${L.filter(t => t.R < -0.02).length} losses`;
-  $("fmgTrades").innerHTML = L.length ? `<table><tr><th>#</th><th>Signal (NY)</th><th>Pair</th><th>Side</th><th>Entry</th><th>SL pips</th><th>TP pips</th><th>Exit</th><th>Exit time</th><th>Result</th><th>Pips</th><th>Profit</th><th>Running total</th></tr>
+  $("fmgTrades").innerHTML = L.length ? `<table><tr><th>#</th><th>Signal (NY)</th><th>Pair</th><th>Side</th><th>Entry</th><th>SL pips</th><th>TP pips</th><th>Exit</th><th>Exit time</th><th>Result</th><th>Pips</th><th>Profit</th><th>Balance</th></tr>
     ${L.slice(0, 1500).map(t => `<tr><td>${r.trades.indexOf(t) + 1}</td><td>${fmgWhen(t.t)}</td><td>${t.pair}</td><td style="color:${t.side === "BUY" ? "var(--buy)" : "var(--sell)"}">${t.side}</td>
-      <td>${fmtP(t.pair, t.entry)}</td><td>${t.slP.toFixed(1)}</td><td>${t.tpP.toFixed(1)}</td><td>${fmtP(t.pair, t.exit)}</td><td>${fmgWhen(t.exitT)}</td>
+      <td>${fmtP(t.pair, t.entry)}${t.model === "fade" ? ' <span class="sub">fade</span>' : ""}</td><td>${t.slP.toFixed(1)}</td><td>${t.tpP.toFixed(1)}</td><td>${fmtP(t.pair, t.exit)}</td><td>${fmgWhen(t.exitT)}</td>
       <td>${t.reason}</td><td class="${t.pips >= 0 ? "pos" : "neg"}">${sgn(t.pips, 1)}</td><td class="${t.usd >= 0 ? "pos" : "neg"}">${m2(t.usd)}</td><td class="${t.bal >= 0 ? "pos" : "neg"}">${(t.bal < 0 ? "−$" : "$") + Math.abs(t.bal).toFixed(2)}</td></tr>`).join("")}</table>
-    <div class="sub" style="margin-top:6px">Prices are from the generated market, so they won't match real charts. "Yr" is the year of the generated 5 years; the date shows the week and hour the trade fell on. Profit at ${r.lot.toFixed(2)} lot, after spread and commission.</div>`
+    <div class="sub" style="margin-top:6px">Prices are from the generated market, so they won't match real charts. "${r.unit.ab}" is the ${r.unit.name.toLowerCase()} of the generated ${r.lenName}; the date shows the week and hour the trade fell on. Profit at ${lots}, after spread and commission. Running total = account balance.</div>`
     : `<div class="sub">No trades to show.</div>`;
 }
 function fmgCSV(){
@@ -2116,14 +2213,14 @@ function drawFMG(r, hx){
   const g = cv.getContext("2d"); if(!g || !g.setTransform) return; g.setTransform(dpr,0,0,dpr,0,0);
   const L = 64, Rm = 14, Tp = 12, Bm = 26, all = FMG.runs.slice(-30).concat([FMG.real]);
   let lo = 0, hi = 0; for(const x of all) for(const [, v] of x.curve){ lo = Math.min(lo, v); hi = Math.max(hi, v); } const pad = (hi - lo)*0.06 || 10; lo -= pad; hi += pad;
-  const X = t => L + (t - FMG_START)/(FMG_END - FMG_START)*(Wd - L - Rm), Y = v => Tp + (hi - v)/(hi - lo)*(Ht - Tp - Bm);
+  const SPAN = (r.N || 260)*7*1440, U = r.unit || fmgUnit(260), X = t => L + (t - FMG_START)/SPAN*(Wd - L - Rm), Y = v => Tp + (hi - v)/(hi - lo)*(Ht - Tp - Bm);
   const col = r.mode === "month" ? "#22d3ee" : "#fbbf24";
   if(cv._key === key && cv._cache){ g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.drawImage(cv._cache, 0, 0); g.setTransform(dpr,0,0,dpr,0,0); }   // hover: reuse the drawn chart
   else {
   g.clearRect(0,0,Wd,Ht); g.font = "11px JetBrains Mono, monospace"; g.fillStyle = "#64748b"; g.strokeStyle = "rgba(148,163,184,.12)"; g.lineWidth = 1;
   const step = Math.pow(10, Math.floor(Math.log10((hi - lo)/4))), st = [1,2,5].map(k => k*step).find(s => (hi - lo)/s <= 6) || step*10;
   for(let v = Math.ceil(lo/st)*st; v <= hi; v += st){ g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(Wd - Rm, Y(v)); g.stroke(); g.fillText((v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString(), 4, Y(v) + 4); }
-  for(let y = 1; y <= 5; y++){ const x = X(FMG_START + y*525960); g.fillText("Yr " + y, x - 34, Ht - 8); }
+  const nb = Math.max(1, Math.round((r.N || 260)/U.w)); for(let y = 1; y <= nb; y++){ const x = X(FMG_START + y*U.w*7*1440); g.fillText(U.ab + " " + y, x - 34, Ht - 8); }
   g.strokeStyle = "rgba(248,113,113,.6)"; g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(Wd - Rm, Y(0)); g.stroke();
   const line = (c, col, w, glow) => { g.save(); g.strokeStyle = col; g.lineWidth = w; if(glow){ g.shadowColor = col; g.shadowBlur = 8; } g.beginPath(); c.forEach(([t, v], i) => i ? g.lineTo(X(t), Y(v)) : g.moveTo(X(t), Y(v))); g.stroke(); g.restore(); };
   for(const x of FMG.runs.slice(-30)) if(x !== r) line(x.curve, "#334155", 1);
@@ -2138,16 +2235,16 @@ function drawFMG(r, hx){
     cv.addEventListener("touchmove", e => { const q = cv.getBoundingClientRect(); go(e.touches[0].clientX - q.left); e.preventDefault(); }, {passive:false}); }
   const tip = $("fmgTip"); if(!tip) return;
   if(hx == null || hx < L || hx > Wd - Rm){ tip.style.display = "none"; return; }
-  const tH = FMG_START + (hx - L)/(Wd - L - Rm)*(FMG_END - FMG_START);
+  const tH = FMG_START + (hx - L)/(Wd - L - Rm)*SPAN;
   const at = c => { let k = 0; for(let i = 0; i < c.length; i++){ if(c[i][0] <= tH) k = i; else break; } return k; };
   const ka = at(r.curve), kb = at(FMG.real.curve), va = r.curve[ka][1], vb = FMG.real.curve[kb][1];
   g.strokeStyle = "rgba(226,232,240,.35)"; g.setLineDash([4,4]); g.beginPath(); g.moveTo(hx, Tp); g.lineTo(hx, Ht - Bm); g.stroke(); g.setLineDash([]);
   for(const [v, cc] of [[va, col], [vb, "#94a3b8"]]){ g.fillStyle = cc; g.beginPath(); g.arc(hx, Y(v), 4, 0, 7); g.fill(); }
-  const money = v => (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString(), yrs = (tH - FMG_START)/525960;
-  const sb = state.S.balance > 0 ? +state.S.balance : 0;
-  tip.innerHTML = `<b>Year ${Math.min(5, Math.floor(yrs) + 1)}, month ${Math.floor((yrs % 1)*12) + 1}</b>`
-    + `<div><span style="color:${col}">●</span> This market: <b class="${va >= 0 ? "pos" : "neg"}">${money(va)}</b> · trade #${ka}${sb ? ` · account ${money(sb + va)}` : ""}</div>`
-    + `<div><span style="color:#94a3b8">●</span> Real history: <b class="${vb >= 0 ? "pos" : "neg"}">${money(vb)}</b> · trade #${kb}${sb ? ` · account ${money(sb + vb)}` : ""}</div>`;
+  const money = v => (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString(), wkN = (tH - FMG_START)/10080;
+  const sb = 0;
+  tip.innerHTML = `<b>${U.name} ${Math.floor(wkN / U.w) + 1}${U.name === "Year" ? `, month ${Math.floor(((wkN / U.w) % 1)*12) + 1}` : `, week ${Math.floor(wkN) + 1}`}</b>`
+    + `<div><span style="color:${col}">●</span> This market: balance <b class="${va >= r.start ? "pos" : "neg"}">${money(va)}</b> · trade #${ka}${sb ? ` · account ${money(sb + va)}` : ""}</div>`
+    + `<div><span style="color:#94a3b8">●</span> Real history: balance <b class="${vb >= r.start ? "pos" : "neg"}">${money(vb)}</b> · trade #${kb}${sb ? ` · account ${money(sb + vb)}` : ""}</div>`;
   tip.style.display = "block"; const tw = tip.offsetWidth || 260; tip.style.left = (hx + 14 + tw > Wd ? hx - tw - 14 : hx + 14) + "px";
 }
 
@@ -2239,6 +2336,8 @@ function fillSettings(){
   $("s_mode").value = S.mode;
   ["rsi","adx","ses","stopAtr","tpMult","minTp"].forEach(k => $("cr_"+k).value = S.cr[k]);
   $("cr_lockAt").value = Math.round((S.cr.lockAt||0)*100); $("cr_lockPct").value = Math.round((S.cr.lockPct||0)*100); $("cr_skipNFP").checked = !!S.cr.skipNFP; $("cr_cutH").value = S.cr.cutLosingH || 0;
+  $("cr_maxOpen").value = S.cr.maxOpen || 1; $("s_perSignal").value = S.perSignal || 1;
+  $("f_on").checked = !!(S.fade && S.fade.on); $("f_lot").value = (S.fade && S.fade.lot) || 0.02;
   fillSelect("v_ses", SESSIONS, S.V.ses); fillSelect("v_st", STOCHS, S.V.st); fillSelect("v_filter", FILTERS, S.V.filter);
   fillSelect("v_exit", EXITS, S.V.exit); fillSelect("v_be", BES, S.V.be);
   $("v_rsiOS").value = S.V.rsiOS; $("v_rsiOB").value = S.V.rsiOB; $("v_bbD").value = S.V.bbD;
@@ -2264,7 +2363,10 @@ function readSettings(){
   { const a = parseFloat($("cr_lockAt").value), b = parseFloat($("cr_lockPct").value);
     if(isFinite(a)) S.cr.lockAt = a/100; if(isFinite(b)) S.cr.lockPct = b/100;
     if(S.cr.lockPct > 0 && S.cr.lockPct >= S.cr.lockAt) bad.push("lock % must be below the trigger %");
-    S.cr.skipNFP = $("cr_skipNFP").checked; const ch = parseFloat($("cr_cutH").value); S.cr.cutLosingH = isFinite(ch) && ch > 0 ? ch : 0; }
+    S.cr.skipNFP = $("cr_skipNFP").checked; const ch = parseFloat($("cr_cutH").value); S.cr.cutLosingH = isFinite(ch) && ch > 0 ? ch : 0;
+    const mo = parseInt($("cr_maxOpen").value); S.cr.maxOpen = isFinite(mo) && mo >= 1 ? Math.min(mo, 5) : 1;
+    const ps = parseInt($("s_perSignal").value); S.perSignal = ps === 2 ? 2 : 1;
+    S.fade = S.fade || {}; S.fade.on = $("f_on").checked; const fl = parseFloat($("f_lot").value); if(isFinite(fl) && fl > 0) S.fade.lot = fl; }
   S.cr.ses = $("cr_ses").value.trim(); if(!parseWindow(S.cr.ses)) bad.push("Connors session");
   if(!parseWindow(S.rollover)) bad.push("rollover window");
   PAIRS.forEach(p => { const id = p.replace("/",""), P = S.pairs[p];
@@ -2336,6 +2438,9 @@ document.querySelectorAll("section.tab:not(#tab-help) .note:not([id])").forEach(
   n.parentNode.insertBefore(d, n); d.appendChild(sm); d.appendChild(n); n.style.marginTop = "0";
 });
 load(); fillSettings(); renderCards(); renderLog(); renderBacktest(); renderCacheInfo(); showCredits();
+{ const o = fmgOpts(); $("fmgStart").value = o.start; $("fmgLen").innerHTML = FMG_LENS.map(x => `<option value="${x[0]}"${x[0] === o.len[0] ? " selected" : ""}>${x[1]}</option>`).join("");
+  const save = () => { state.S.fmg = {start: Math.max(1, +$("fmgStart").value || 250), len: $("fmgLen").value}; persist(); };
+  $("fmgStart").onchange = save; $("fmgLen").onchange = save; }
 $("btRange").value = state.S.btRange || "120";
 tick(); setInterval(tick, 5000);
 
@@ -2445,7 +2550,7 @@ $("jLinkBtn").onclick = linkJournalFile;
 $("jClearBtn").onclick = () => {
   if(!clearArmed){ clearArmed = true; $("jClearBtn").textContent = "Click again to erase all paper trades"; setTimeout(() => { clearArmed = false; $("jClearBtn").textContent = "Clear journal"; }, 4000); return; }
   clearArmed = false; $("jClearBtn").textContent = "Clear journal";
-  state.journal = []; Object.keys(state.active).forEach(k => delete state.active[k]); journalChanged(); renderCards();
+  state.journal = []; Object.keys(state.active).forEach(k => delete state.active[k]); state.extra = {}; state.fades = {}; journalChanged(); renderCards();
 };
 renderJournal();
 
@@ -2474,8 +2579,8 @@ async function scanPairConnors(pair, force){
   const S = state.S, now = nowNY(), m = minOfDay(now), cr = crFor(S, pair), w = parseWindow(cr.ses);
   const nearHourClose = (m % 60) < 12;
   const inSes = inWindow(minOfDay(now - 12), w) || inWindow(m, w);
-  const act = state.active[pair];
-  if(!force && !act && !(inSes && nearHourClose) && !S.scanOutside){
+  const act = state.active[pair], ex = (state.extra[pair] ||= []), fd = state.fades[pair];
+  if(!force && !act && !ex.length && !fd && !(inSes && nearHourClose) && !S.scanOutside){
     state.snaps[pair] = Object.assign(state.snaps[pair]||{}, {idle:true, msg: inSes ? "Waiting for the next hourly close" : "Outside session", error:null});
     return;
   }
@@ -2504,13 +2609,20 @@ async function scanPairConnors(pair, force){
     }
     persist();
   }
+  for(let q = ex.length - 1; q >= 0; q--){ const a = ex[q];          // 2nd / 3rd trades on this pair
+    for(const b of closed){ if(b.t < a.nextT) continue; const ev = stepTrade(a.tr, b, S); a.nextT = b.t + 5;
+      if(ev && ev.type === "CLOSE"){ alertAll(ev.R > 0 ? "INFO" : "WARN", `${pair} ${a.tr.side} (extra) closed: ${ev.reason} (${sgn(ev.pips,1)} pips)`, `Entry ${fmtP(pair,a.tr.entry)} → exit ${fmtP(pair,ev.exit)} at ${fmtDT(ev.t+5).slice(0,16)} NY`);
+        journalClose(a.jid, ev); ex.splice(q, 1); break; } } }
+  if(S.fade && S.fade.on) fadeLive(pair, closed, now);
+  persist();
   const sigBar = closed[iSig].t;
   if(e && (e.buyAll || e.sellAll) && state.lastSig[pair] !== sigBar){
     state.lastSig[pair] = sigBar;
-    if(S.track && state.active[pair]){ addLog("INFO", `${pair}: signal ignored (paper trade still open)`, "Rule: one trade per pair at a time."); persist(); return; }
+    const nOpen = (state.active[pair] ? 1 : 0) + ex.length, maxOpen = Math.max(1, cr.maxOpen || 1);
+    if(S.track && nOpen >= maxOpen){ addLog("INFO", `${pair}: signal ignored (${nOpen} paper trades already open)`, `Rule: up to ${maxOpen} trades per pair at a time.`); persist(); return; }
     const tr = makeConnorsTrade(C, iSig, e.buyAll ? "BUY" : "SELL", S);
     if(!tr){ addLog("INFO", `${pair}: setup skipped`, `Target to the 5-hour average was under ${cr.minTp} pips.`); persist(); return; }
-    if(S.track){ const jid = journalOpen(tr, pair); state.active[pair] = {tr, nextT: sigBar + 5, jid}; }
+    if(S.track){ const jid = journalOpen(tr, pair); const rec = {tr, nextT: sigBar + 5, jid}; if(state.active[pair]) ex.push(rec); else state.active[pair] = rec; }
     persist();
     const ls = lotSize(pair, tr.entry, tr.slP, tr.tpP, S), g = gradeOf(currentBT(pair));
     const title = `${tr.side} ${pair} @ ${fmtP(pair,tr.entry)} · TP ${fmtP(pair,tr.tp)} · SL ${fmtP(pair,tr.sl)}`;
@@ -2525,6 +2637,46 @@ H1: RSI(2) ${e.rsi2.toFixed(1)} · ADX ${e.adx.toFixed(0)} · ${e.buyAll ? "abov
 Grade ${g.g}: ${g.text}`;
     alertAll(tr.side, title, body);
   }
+}
+// ---------- 4h fade, live (pending order -> filled -> closed), paper-tracked; the MT5 bot places the real orders ----------
+function fadeLive(pair, closed, now){
+  const S = state.S, P = S.pairs[pair], spr = P.spread * pipOf(pair); let fd = state.fades[pair];
+  if(fd){
+    for(const b of closed){
+      if(b.t < fd.nextT) continue; fd.nextT = b.t + 5;
+      if(fd.status === "pending"){
+        if(b.t >= fd.o.until){ addLog("INFO", `${pair}: 4h fade order expired (not filled)`, `${fd.o.side} LIMIT ${fmtP(pair, fd.o.entry)} was valid until ${fmtDT(fd.o.until).slice(11,16)} NY.`); delete state.fades[pair]; fd = null; break; }
+        if(b.t >= fd.o.from && fadeFill(fd.o, b, spr)){ fd.status = "open"; fd.tr = {...fd.o, t:b.t}; if(S.track) fd.jid = journalOpen(fd.tr, pair, "4h fade");
+          alertAll(fd.o.side, `${pair} 4h fade FILLED: ${fd.o.side} @ ${fmtP(pair, fd.o.entry)}`, `SL ${fmtP(pair, fd.o.sl)} · TP ${fmtP(pair, fd.o.tp)} · lot ${(S.fade.lot||0.02).toFixed(2)}`); continue; }
+      } else if(fd.status === "open"){
+        const ev = stepFade(fd.tr, b, spr);
+        if(ev){ const pips = (fd.tr.side === "BUY" ? ev.exit - fd.tr.entry : fd.tr.entry - ev.exit)/pipOf(pair) - (S.commission||0)/pipValueUSD(pair, fd.tr.entry);
+          alertAll(pips > 0 ? "INFO" : "WARN", `${pair} 4h fade closed: ${ev.reason} (${sgn(pips,1)} pips)`, `Entry ${fmtP(pair, fd.tr.entry)} → exit ${fmtP(pair, ev.exit)} at ${fmtDT(b.t+5).slice(0,16)} NY`);
+          if(fd.jid) journalClose(fd.jid, {reason: ev.reason, exit: ev.exit, t: b.t, pips, R: pips / fd.tr.slP});
+          delete state.fades[pair]; fd = null; break; }
+      }
+    }
+  }
+  if(state.fades[pair]) return;                                  // one fade trade per pair at a time
+  const F = buildFade(closed, pair), H = F.H;
+  let i = H.length - 1; while(i >= 0 && H[i].t + 240 > now) i--;  // last COMPLETE 4h candle
+  if(i < 16) return;
+  const o = fadeOrder(F, i, S); if(!o || now >= o.until) return;
+  if(state.lastFadeSig[pair] === o.sigT) return;
+  state.lastFadeSig[pair] = o.sigT; state.fades[pair] = {o, status:"pending", nextT: o.from};
+  const lot = (S.fade.lot || 0.02), pv = pipValueUSD(pair, o.entry);
+  alertAll(o.side, `${pair} 4h fade: ${o.side} LIMIT @ ${fmtP(pair, o.entry)} · TP ${fmtP(pair, o.tp)} · SL ${fmtP(pair, o.sl)}`,
+`${o.side} LIMIT ${pair} at ${fmtP(pair, o.entry)} (the 4h signal candle's ${o.side === "SELL" ? "high" : "low"}), valid until ${fmtDT(o.until).slice(11,16)} NY, then cancel it.
+TP ${fmtP(pair, o.tp)} (+${o.tpP.toFixed(1)}p)   SL ${fmtP(pair, o.sl)} (−${o.slP.toFixed(1)}p)   lot ${lot.toFixed(2)}
+≈ +$${(o.tpP*pv*lot).toFixed(2)} / −$${(o.slP*pv*lot).toFixed(2)} · Season: ${state.season ? (state.season.on ? "ON" : "OFF (paper only)") : "not checked yet"}
+The MT5 bot places and cancels this order for you.`);
+}
+function fadeLine(pair){
+  const fd = state.fades[pair], ex = state.extra[pair] || [];
+  const extra = ex.length ? `<div class="trade-box">+${ex.length} more Connors trade${ex.length > 1 ? "s" : ""} open (paper): ${ex.map(a => `${a.tr.side} ${fmtP(pair, a.tr.entry)}`).join(", ")}</div>` : "";
+  if(!fd) return extra;
+  const o = fd.o, tr = fd.tr || o;
+  return extra + `<div class="trade-box"><b>4h fade ${fd.status === "pending" ? `order: ${o.side} LIMIT ${fmtP(pair, o.entry)} until ${fmtDT(o.until).slice(11,16)} NY` : `${tr.side} open (paper) from ${fmtP(pair, tr.entry)}`}</b> · SL ${fmtP(pair, o.sl)} · TP ${fmtP(pair, o.tp)}</div>`;
 }
 function connorsCard(pair){
   const S = state.S, P = S.pairs[pair], s = state.snaps[pair] || {}, e = s.e, act = state.active[pair], g = gradeOf(currentBT(pair));
@@ -2544,7 +2696,7 @@ function connorsCard(pair){
       entry ${fmtP(pair,act.tr.entry)} · SL ${fmtP(pair,act.tr.sl)}${act.tr.beDone ? " (locked)" : ""} · TP ${fmtP(pair,act.tr.tp)}${act.tr.lockSL != null && !act.tr.beDone ? ` · lock at ${fmtP(pair,act.tr.lockTrigPx)} → SL ${fmtP(pair,act.tr.lockSL)}` : ""}</div>` : "";
   // status chip + 4-condition matrix (the side closest to firing)
   let st = ["st-off", "NOT SCANNED"];
-  if(s.error) st = ["st-err", "ERROR"]; else if(act) st = ["st-trade", "IN TRADE · " + act.tr.side];
+  if(s.error) st = ["st-err", "ERROR"]; else if(act) st = ["st-trade", "IN TRADE · " + act.tr.side + ((state.extra[pair] || []).length ? " ×" + (1 + state.extra[pair].length) : "")];
   else if(e && e.buyAll) st = ["st-buy", "SIGNAL · BUY"]; else if(e && e.sellAll) st = ["st-sell", "SIGNAL · SELL"];
   else if(e && e.nfp) st = ["st-off", "JOBS FRIDAY"]; else if(s.idle) st = ["st-off", /outside/i.test(s.msg || "") ? "OUTSIDE SESSION" : "WAITING"];
   else if(e && Math.max(e.buyPct, e.sellPct) >= 75) st = ["st-armed", "ARMED"]; else if(e) st = ["st-wait", "WAITING"];
@@ -2554,7 +2706,7 @@ function connorsCard(pair){
   return `<div class="card ${sig}"><h3><span>${pair}</span><span class="st ${st[0]}">${st[1]}</span></h3>
     <div class="price" style="margin-top:2px">${s.price ? fmtP(pair,s.price) : "—"}</div>${mx}
     <div class="sub">Connors RSI-2 · ${cr.ses} NY · ${cr.adx > 0 ? "ADX>" + cr.adx : "no ADX"} · stop ${cr.stopAtr} ATR · ${cr.lockPct > 0 ? `lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "no lock"} · spread ${P.spread}p + $${S.commission}/lot${e && e.nfp ? ' · <b style="color:var(--warn)">jobs-report Friday: skipped</b>' : ""}</div>
-    <div class="sub">${status}</div>${stats}${tradeBox}
+    <div class="sub">${status}</div>${stats}${tradeBox}${fadeLine(pair)}
     <div class="bt-line"><span class="grade ${g.cls}">${g.g}</span> ${g.text}</div></div>`;
 }
 
