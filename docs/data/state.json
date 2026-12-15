@@ -1,23 +1,51 @@
 {
  "last_eval": {
-  "EUR/USD": 29955360,
-  "GBP/USD": 29955360,
-  "USD/CHF": 29955360,
-  "USD/JPY": 29955360,
-  "EUR/JPY": 29955360,
-  "NZD/USD": 29955360,
-  "EUR/CHF": 29955360
+  "EUR/USD": 29955480,
+  "GBP/USD": 29955480,
+  "USD/CHF": 29955480,
+  "USD/JPY": 29955480,
+  "EUR/JPY": 29955480,
+  "NZD/USD": 29955480,
+  "EUR/CHF": 29955480
  },
- "open": {},
+ "open": {
+  "EUR/JPY": {
+   "pair": "EUR/JPY",
+   "side": "SELL",
+   "strategy": "connors",
+   "signal_time": 29955480,
+   "opened_time": 29955483,
+   "entry": 174.14359,
+   "sl": 174.66458999999998,
+   "tp": 173.93459,
+   "sl_pips": 52.1,
+   "tp_pips": 20.9,
+   "spread": 0.016,
+   "comm_pips": 1.6204805,
+   "hold_bars": null,
+   "stepped": 0,
+   "status": "OPEN",
+   "cut_h": 30.0,
+   "lock_trig": 12.54,
+   "lock_buf": 0.11495000000000001,
+   "locked": false,
+   "lock_trig_px": 174.01818999999998,
+   "lock_sl": 174.02864,
+   "id": "29955480-EURJPY",
+   "next_t": 29955480,
+   "lots": 0.03,
+   "test": false
+  }
+ },
  "credits": {
-  "2026-12-15": 19
+  "2026-12-15": 26
  },
  "test_state": {},
  "rates": {
-  "EUR": 1.07325,
-  "GBP": 1.28253,
-  "CHF": 1.1515032875418858,
-  "JPY": 0.00617100915438353
+  "EUR": 1.07531,
+  "GBP": 1.28315,
+  "CHF": 1.1513044279168299,
+  "JPY": 0.006174863489205412
  },
  "extra": {
   "EUR/USD": [],

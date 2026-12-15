@@ -1,5 +1,21 @@
 [
  {
+  "id": "29955480-EURJPY",
+  "pair": "EUR/JPY",
+  "side": "SELL",
+  "strategy": "Connors RSI-2 (H1)",
+  "test": false,
+  "signal_time": 29955480,
+  "opened_time": 29955483,
+  "entry": 174.14359,
+  "sl": 174.66458999999998,
+  "tp": 173.93459,
+  "sl_pips": 52.1,
+  "tp_pips": 20.9,
+  "lots": 0.03,
+  "status": "OPEN"
+ },
+ {
   "id": "29939700-GBPUSD",
   "pair": "GBP/USD",
   "side": "SELL",
