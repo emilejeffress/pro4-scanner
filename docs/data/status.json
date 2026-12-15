@@ -1,18 +1,18 @@
 {
- "last_run": 29955483,
- "last_run_text": "2026-12-15 10:03 NY",
- "credits_today": 26,
+ "last_run": 29955552,
+ "last_run_text": "2026-12-15 11:12 NY (manual)",
+ "credits_today": 33,
  "pairs": {
   "EUR/USD": {
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.0,
-   "price": 1.07531,
-   "bar_time": 29955480,
+   "price": 1.07485,
+   "bar_time": 29955550,
    "note": "",
    "eval": {
-    "close_time": 29955480,
-    "h1_start": 29955420,
+    "close_time": 29955540,
+    "h1_start": 29955480,
     "buy": [
      true,
      false,
@@ -38,9 +38,9 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 10.735714285714197,
-    "rsi2": 90.5,
-    "adx": 43.8,
+    "atr_pips": 10.88571428571407,
+    "rsi2": 66.5,
+    "adx": 40.8,
     "trend": "down",
     "jobs_friday": false
    }
@@ -49,12 +49,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.4,
-   "price": 1.28315,
-   "bar_time": 29955480,
+   "price": 1.28407,
+   "bar_time": 29955550,
    "note": "",
    "eval": {
-    "close_time": 29955480,
-    "h1_start": 29955420,
+    "close_time": 29955540,
+    "h1_start": 29955480,
     "buy": [
      true,
      false,
@@ -80,9 +80,9 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 14.514285714285638,
-    "rsi2": 71.4,
-    "adx": 49.3,
+    "atr_pips": 15.14285714285706,
+    "rsi2": 88.8,
+    "adx": 47.8,
     "trend": "down",
     "jobs_friday": false
    }
@@ -91,12 +91,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.86858,
-   "bar_time": 29955480,
+   "price": 0.86851,
+   "bar_time": 29955550,
    "note": "",
    "eval": {
-    "close_time": 29955480,
-    "h1_start": 29955420,
+    "close_time": 29955540,
+    "h1_start": 29955480,
     "buy": [
      true,
      true,
@@ -122,9 +122,9 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 10.535714285714553,
-    "rsi2": 46.2,
-    "adx": 34.1,
+    "atr_pips": 11.092857142857412,
+    "rsi2": 24.0,
+    "adx": 33.6,
     "trend": "up",
     "jobs_friday": false
    }
@@ -133,12 +133,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 0.53585,
-   "bar_time": 29955480,
+   "price": 0.53577,
+   "bar_time": 29955550,
    "note": "",
    "eval": {
-    "close_time": 29955480,
-    "h1_start": 29955420,
+    "close_time": 29955540,
+    "h1_start": 29955480,
     "buy": [
      true,
      false,
@@ -164,9 +164,9 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 8.221428571428666,
-    "rsi2": 78.3,
-    "adx": 43.1,
+    "atr_pips": 7.850000000000039,
+    "rsi2": 65.5,
+    "adx": 41.2,
     "trend": "down",
     "jobs_friday": false
    }
@@ -175,12 +175,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.6,
-   "price": 174.14359,
-   "bar_time": 29955480,
+   "price": 174.09213,
+   "bar_time": 29955550,
    "note": "",
    "eval": {
-    "close_time": 29955480,
-    "h1_start": 29955420,
+    "close_time": 29955540,
+    "h1_start": 29955480,
     "buy": [
      true,
      false,
@@ -190,7 +190,7 @@
     "sell": [
      true,
      true,
-     true,
+     false,
      true
     ],
     "buy_labels": [
@@ -205,10 +205,10 @@
      "RSI(2) > 95",
      "ADX > 25"
     ],
-    "signal": "SELL",
-    "atr_pips": 17.383285714285535,
-    "rsi2": 96.5,
-    "adx": 26.3,
+    "signal": null,
+    "atr_pips": 16.881642857142612,
+    "rsi2": 76.3,
+    "adx": 25.7,
     "trend": "down",
     "jobs_friday": false
    }
@@ -217,12 +217,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.8,
-   "price": 0.93395,
-   "bar_time": 29955480,
+   "price": 0.93357,
+   "bar_time": 29955550,
    "note": "",
    "eval": {
-    "close_time": 29955480,
-    "h1_start": 29955420,
+    "close_time": 29955540,
+    "h1_start": 29955480,
     "buy": [
      true,
      true,
@@ -248,9 +248,9 @@
      "ADX > 25"
     ],
     "signal": null,
-    "atr_pips": 9.671428571428649,
-    "rsi2": 97.0,
-    "adx": 17.5,
+    "atr_pips": 10.228571428571506,
+    "rsi2": 48.6,
+    "adx": 19.7,
     "trend": "up",
     "jobs_friday": false
    }
@@ -259,12 +259,12 @@
    "strategy": "Connors RSI-2 (H1)",
    "test": false,
    "spread": 1.3,
-   "price": 161.9469,
-   "bar_time": 29955480,
+   "price": 161.96972,
+   "bar_time": 29955550,
    "note": "",
    "eval": {
-    "close_time": 29955480,
-    "h1_start": 29955420,
+    "close_time": 29955540,
+    "h1_start": 29955480,
     "buy": [
      true,
      true,
@@ -290,44 +290,17 @@
      "ADX (not used for this pair)"
     ],
     "signal": null,
-    "atr_pips": 11.137571428571189,
-    "rsi2": 28.3,
-    "adx": 37.6,
+    "atr_pips": 10.885928571428442,
+    "rsi2": 47.7,
+    "adx": 38.0,
     "trend": "up",
     "jobs_friday": false
    }
   }
  },
- "open": {
-  "EUR/JPY": {
-   "pair": "EUR/JPY",
-   "side": "SELL",
-   "strategy": "connors",
-   "signal_time": 29955480,
-   "opened_time": 29955483,
-   "entry": 174.14359,
-   "sl": 174.66458999999998,
-   "tp": 173.93459,
-   "sl_pips": 52.1,
-   "tp_pips": 20.9,
-   "spread": 0.016,
-   "comm_pips": 1.6204805,
-   "hold_bars": null,
-   "stepped": 0,
-   "status": "OPEN",
-   "cut_h": 30.0,
-   "lock_trig": 12.54,
-   "lock_buf": 0.11495000000000001,
-   "locked": false,
-   "lock_trig_px": 174.01818999999998,
-   "lock_sl": 174.02864,
-   "id": "29955480-EURJPY",
-   "next_t": 29955480,
-   "lots": 0.03,
-   "test": false
-  }
- },
+ "open": {},
  "log": [
+  "2026-12-15 11:12 EUR/JPY: closed LOCK +9.0p",
   "2026-12-15 10:03 EUR/JPY: SELL opened @ 174.144",
   "2026-12-11 23:00 EUR/JPY: data error HTTP Error 429: Too Many Requests",
   "2026-12-06 18:50 GBP/USD: closed TP +13.9p",
