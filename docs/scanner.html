@@ -239,6 +239,38 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
 .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 20px;border:1px dashed rgba(255,255,255,.14);border-radius:14px;color:#94a3b8;text-align:center}
 .empty-state svg{opacity:.55}
 </style>
+<style id="p-cards">
+/* layout P (Dec 15 2026): pair cards like the phone dashboard */
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:12px;align-items:start}
+#cards .card.pc{border-radius:18px!important;padding:14px;display:flex;flex-direction:column;gap:10px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)}
+#cards .card.pc:hover{transform:none}
+#cards .card.pc.sig-buy{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 1px rgba(34,211,238,.2),0 0 24px -8px rgba(34,211,238,.5)}
+#cards .card.pc.sig-sell{border-color:rgba(244,114,182,.6);box-shadow:0 0 0 1px rgba(244,114,182,.2),0 0 24px -8px rgba(244,114,182,.5)}
+#cards .card.pc.intrade{border-color:rgba(34,211,238,.45)}
+#cards .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#cards .ch .nm{font-size:18px;font-weight:700;display:flex;align-items:center;gap:6px}
+#cards .ch .px{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:14px}
+#cards .pbadge{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:10px;font-weight:600;letter-spacing:.08em;color:#a3e635;border:1px solid rgba(163,230,53,.45);border-radius:6px;padding:2px 5px}
+#cards .pstate{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;animation:none!important;font-size:12.5px;font-weight:600;letter-spacing:.04em;color:#94a3b8}
+#cards .pstate.st-buy,#cards .pstate.st-trade{color:#22d3ee}#cards .pstate.st-sell{color:#f472b6}#cards .pstate.st-armed{color:#a3e635}#cards .pstate.st-err{color:#fb7185}
+#cards .stats{margin:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+#cards .stat{border:0!important;box-shadow:none!important;background:rgba(255,255,255,.04)!important;border-radius:10px!important;padding:7px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
+#cards .stat b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#cards .stat span{font-size:10px;color:#94a3b8}
+#cards .sides{grid-template-columns:repeat(2,minmax(0,1fr))}
+#cards .side{border:0!important;box-shadow:none!important;background:rgba(255,255,255,.03)!important;border-radius:12px!important;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#cards .side h4{margin:0;font-size:12px;font-weight:700;color:#e6edf6!important}
+#cards .side.buy h4 span:first-child{color:#22d3ee}#cards .side.sell h4 span:first-child{color:#f472b6}
+#cards .side .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin:0}
+#cards .side .bar i{display:block;height:100%;box-shadow:none!important}
+#cards .side.buy .bar i{background:#22d3ee}#cards .side.sell .bar i{background:#f472b6}#cards .side.full .bar i{background:#a3e635}
+#cards .cond{gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.35;color:#94a3b8}
+#cards .cond .m{flex:0 0 16px;width:16px;height:16px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:rgba(255,255,255,.06);color:#64748b}
+#cards .cond.ok{color:#e6edf6}#cards .cond.ok .m{background:#a3e635;color:#04060b}
+#cards .bt-line{font-size:11.5px;color:#94a3b8;margin:0}
+#cards .prule{font-size:11px;color:#64748b;line-height:1.45}
+#cards .trade-box{margin:0;border-radius:14px!important;background:rgba(34,211,238,.06)!important;border:1px solid rgba(34,211,238,.3)!important}
+@media (max-width:700px){#cards .stats{gap:5px}#cards .ch .nm{font-size:17px}}
+</style>
 </head>
 <body>
 <div id="bgfx" aria-hidden="true">
@@ -250,7 +282,7 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
 </div>
 <header class="hdr">
   <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 31,10 31,24 17,32 3,24 3,10" fill="none" stroke="#22d3ee" stroke-width="2"></polygon><path d="M10 21l5-6 4 3 5-7" fill="none" stroke="#a3e635" stroke-width="2"></path></svg>
-    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v4.1</small></h1></div>
+    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v4.3</small></h1></div>
   <div class="hdr-status">
     <span class="clock" id="clock">--</span>
     <span class="pill" id="seasonPill" title="Season switch">season: –</span>
@@ -399,6 +431,7 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
         <div class="flex" style="gap:14px;flex-wrap:wrap;margin-top:16px;align-items:flex-end">
           <label>Starting amount ($)<br><input id="fmgStart" type="number" min="1" step="10" style="width:130px"></label>
           <label>Test forward<br><select id="fmgLen"></select></label>
+          <label>Market blocks<br><select id="fmgMode"><option value="random">Random (month or week)</option><option value="month">Month blocks · steadier</option><option value="week">Week blocks · choppier</option></select></label>
         </div>
         <div class="sub" id="fmgStatus" style="margin-top:12px"></div>
       </div>
@@ -1653,7 +1686,7 @@ function labels(side){
   ];
 }
 function sideHTML(cls, title, pct, conds, lbl){
-  return `<div class="side ${cls}"><h4><span>${title}</span><span>${pct}%</span></h4><div class="bar"><i style="width:${pct}%"></i></div>
+  return `<div class="side ${cls}${pct === 100 ? " full" : ""}"><h4><span>${title}</span><span>${pct}%</span></h4><div class="bar"><i style="width:${pct}%"></i></div>
     ${lbl.map((l,k) => `<div class="cond ${conds[k]?"ok":""}"><span class="m">${conds[k]?"✓":"·"}</span>${l}</div>`).join("")}</div>`;
 }
 function renderCards(){
@@ -2096,7 +2129,7 @@ const FMG = {base:null, runs:[]};
 const FMG_START = Date.UTC(2021,10,1)/60000, FMG_END = Date.UTC(2026,10,1)/60000;
 const fmgWeek = t => Math.floor((t/1440 + 4)/7);
 const FMG_LENS = [["1m","1 month",4],["3m","3 months",13],["6m","6 months",26],["1y","1 year",52],["2y","2 years",104],["3y","3 years",156],["5y","5 years",0]];
-function fmgOpts(){ const o = state.S.fmg || {}; const start = Math.max(1, +o.start || 250), len = FMG_LENS.find(x => x[0] === o.len) || FMG_LENS[6]; return {start, len}; }
+function fmgOpts(){ const o = state.S.fmg || {}; const start = Math.max(1, +o.start || 250), len = FMG_LENS.find(x => x[0] === o.len) || FMG_LENS[6], mode = ["random","month","week"].includes(o.mode) ? o.mode : "random"; return {start, len, mode}; }
 function fmgUnit(N){ return N <= 8 ? {w:1, name:"Week", ab:"Wk"} : N <= 52 ? {w:52.18/12, name:"Month", ab:"Mo"} : {w:52.18, name:"Year", ab:"Yr"}; }
 async function fmgBase(){
   if(FMG.base) return FMG.base;
@@ -2138,11 +2171,11 @@ async function runFMG(){
   const b = $("fmgBtn"); b.disabled = true; $("fmgStatus").textContent = "Building a new market…"; await sleep(30);
   try{
     const B = await fmgBase(); if(!B.weeks.length){ $("fmgStatus").textContent = "Built-in history not found in this file."; return; }
-    const {start, len} = fmgOpts(), W = B.weeks, N = Math.min(W.length, len[2] || W.length), key = start + "|" + N;
+    const {start, len, mode: pickMode} = fmgOpts(), W = B.weeks, N = Math.min(W.length, len[2] || W.length), key = start + "|" + N;
     if(FMG.key !== key){ FMG.key = key; FMG.runs = []; FMG.real = null; }
     // "real" = the most recent N weeks as they actually happened
     if(!FMG.real) FMG.real = fmgRun(B, W.slice(0, N).map((w, i) => [w, W[W.length - N + i]]), start);
-    const mode = N < 8 || Math.random() >= 0.5 ? "week" : "month", blk = mode === "month" ? 4 : 1, plan = [];
+    const mode = pickMode !== "random" ? pickMode : (N < 8 || Math.random() >= 0.5 ? "week" : "month"), blk = mode === "month" ? 4 : 1, plan = [];
     for(let i = 0; i < N; i += blk){ const j = Math.floor(Math.random()*(W.length - blk)); for(let k = 0; k < blk && i+k < N; k++) plan.push([W[i+k], W[j+k]]); }
     await sleep(10);
     const r = fmgRun(B, plan, start); r.mode = mode; r.lenName = len[2] ? len[1] : "5 years"; FMG.runs.forEach(x => { x.trades = null; }); FMG.runs.push(r);
@@ -2438,9 +2471,9 @@ document.querySelectorAll("section.tab:not(#tab-help) .note:not([id])").forEach(
   n.parentNode.insertBefore(d, n); d.appendChild(sm); d.appendChild(n); n.style.marginTop = "0";
 });
 load(); fillSettings(); renderCards(); renderLog(); renderBacktest(); renderCacheInfo(); showCredits();
-{ const o = fmgOpts(); $("fmgStart").value = o.start; $("fmgLen").innerHTML = FMG_LENS.map(x => `<option value="${x[0]}"${x[0] === o.len[0] ? " selected" : ""}>${x[1]}</option>`).join("");
-  const save = () => { state.S.fmg = {start: Math.max(1, +$("fmgStart").value || 250), len: $("fmgLen").value}; persist(); };
-  $("fmgStart").onchange = save; $("fmgLen").onchange = save; }
+{ const o = fmgOpts(); $("fmgStart").value = o.start; $("fmgMode").value = o.mode; $("fmgLen").innerHTML = FMG_LENS.map(x => `<option value="${x[0]}"${x[0] === o.len[0] ? " selected" : ""}>${x[1]}</option>`).join("");
+  const save = () => { state.S.fmg = {start: Math.max(1, +$("fmgStart").value || 250), len: $("fmgLen").value, mode: $("fmgMode").value}; persist(); };
+  $("fmgStart").onchange = save; $("fmgLen").onchange = save; $("fmgMode").onchange = save; }
 $("btRange").value = state.S.btRange || "120";
 tick(); setInterval(tick, 5000);
 
@@ -2700,14 +2733,11 @@ function connorsCard(pair){
   else if(e && e.buyAll) st = ["st-buy", "SIGNAL · BUY"]; else if(e && e.sellAll) st = ["st-sell", "SIGNAL · SELL"];
   else if(e && e.nfp) st = ["st-off", "JOBS FRIDAY"]; else if(s.idle) st = ["st-off", /outside/i.test(s.msg || "") ? "OUTSIDE SESSION" : "WAITING"];
   else if(e && Math.max(e.buyPct, e.sellPct) >= 75) st = ["st-armed", "ARMED"]; else if(e) st = ["st-wait", "WAITING"];
-  const useBuy = e ? e.buyPct >= e.sellPct : true, conds = e ? (useBuy ? e.buy : e.sell) : [false,false,false,false], cc = e ? (useBuy ? "b" : "s") : "n";
-  const mx = `<div class="mx" role="img" aria-label="${conds.filter(Boolean).length} of 4 ${useBuy ? "buy" : "sell"} conditions met">${conds.map(x => `<i class="${x ? "on " + cc : ""}"></i>`).join("")}</div>
-    <div class="mxl"><span>${e ? `${useBuy ? "BUY" : "SELL"} setup <b>${conds.filter(Boolean).length}/4</b>` : "Setup –/4"}</span><span>RSI(2) <b>${e ? e.rsi2.toFixed(1) : "–"}</b></span><span>TREND <b>${e ? (e.close > e.sma200 ? "UP" : "DOWN") : "–"}</b></span></div>`;
-  return `<div class="card ${sig}"><h3><span>${pair}</span><span class="st ${st[0]}">${st[1]}</span></h3>
-    <div class="price" style="margin-top:2px">${s.price ? fmtP(pair,s.price) : "—"}</div>${mx}
-    <div class="sub">Connors RSI-2 · ${cr.ses} NY · ${cr.adx > 0 ? "ADX>" + cr.adx : "no ADX"} · stop ${cr.stopAtr} ATR · ${cr.lockPct > 0 ? `lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "no lock"} · spread ${P.spread}p + $${S.commission}/lot${e && e.nfp ? ' · <b style="color:var(--warn)">jobs-report Friday: skipped</b>' : ""}</div>
-    <div class="sub">${status}</div>${stats}${tradeBox}${fadeLine(pair)}
-    <div class="bt-line"><span class="grade ${g.cls}">${g.g}</span> ${g.text}</div></div>`;
+  return `<div class="card pc ${sig}${act ? " intrade" : ""}">
+    <div class="ch"><span class="nm">${pair} <span class="pbadge">LIVE</span></span><span class="px">${s.price ? fmtP(pair,s.price) : "—"}</span></div>
+    <div class="pstate ${st[0]}">${st[1]}</div>${stats}${tradeBox}${fadeLine(pair)}
+    <div class="bt-line"><span class="grade ${g.cls}">${g.g}</span> ${g.text}</div>
+    <div class="prule">${status} · Connors RSI-2 · ${cr.ses} NY · ${cr.adx > 0 ? "ADX>" + cr.adx : "no ADX"} · stop ${cr.stopAtr} ATR · ${cr.lockPct > 0 ? `lock +${Math.round(cr.lockPct*100)}% at ${Math.round(cr.lockAt*100)}%` : "no lock"} · spread ${P.spread}p + $${S.commission}/lot${e && e.nfp ? ' · <b style="color:var(--warn)">jobs-report Friday: skipped</b>' : ""}</div></div>`;
 }
 
 // live USD conversion for cross-pair lot sizing, from the latest scanned prices
