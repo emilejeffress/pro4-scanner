@@ -65,19 +65,22 @@ def push(title, body, kind, cfg):
         print("ntfy failed:", e)
 
 
-def run(now=None, fetch=None, notify=None, quiet=False):
+def run(now=None, fetch=None, notify=None, quiet=False, follow_every=0):
     with open(os.path.join(ROOT, "config.json")) as f: cfg = json.load(f)
     now = now_ny_minutes() if now is None else now
     fetch = fetch or (lambda p: fetch_m5(p, os.environ.get("TWELVE_DATA_KEY", "")))
     notify = notify or (lambda title, body, kind: push(title, body, kind, cfg))
     journal = load("journal.json", []); state = load("state.json", {}); status = load("status.json", {})
-    for k in ("last_eval", "open", "credits", "test_state", "rates", "extra", "fade", "fade_sig"): state.setdefault(k, {})
+    for k in ("last_eval", "open", "credits", "test_state", "rates", "extra", "fade", "fade_sig", "last_fetch"): state.setdefault(k, {})
     fc = cfg.get("fade", {}); max_open = max(1, int(cfg.get("max_open_per_pair", 1)))
     st = cfg["strategy"]; day = fmt(now)[:10]
     credits = state["credits"].get(day, 0); log = []; pairs_status = {}
     last_h1_close = int(now // 60) * 60
     max_entry = cfg.get("max_entry_delay_minutes", cfg["max_signal_delay_minutes"])
     force = os.environ.get("FORCE_SCAN") == "1"      # manual "Run workflow": refresh every pair's readings
+    # credit guard (free Twelve Data plan = 800 a day): follow open trades less often as credits run low
+    if credits >= 760: follow_every = 10 ** 6          # hourly-close checks only
+    elif credits >= 650: follow_every = max(follow_every, 10)
     for pair, pc in cfg["pairs"].items():
         if not pc.get("on"): continue
         strat = pc.get("strategy", "connors"); test = bool(pc.get("test"))
@@ -86,12 +89,14 @@ def run(now=None, fetch=None, notify=None, quiet=False):
         open_tr = state["open"].get(pair); extras = state["extra"].setdefault(pair, []); fd = state["fade"].get(pair)
         needs_eval = (state["last_eval"].get(pair, 0) < last_h1_close and S.in_window(last_h1_close % 1440, ses)
                       and S.market_open(last_h1_close - 5) and now - last_h1_close <= cfg["max_signal_delay_minutes"])
-        if not open_tr and not extras and not fd and not needs_eval and not force:
+        has_open = bool(open_tr or extras or fd)
+        follow_due = has_open and (not follow_every or now - state["last_fetch"].get(pair, 0) >= follow_every - 0.05)
+        if not needs_eval and not force and not follow_due:
             prev = status.get("pairs", {}).get(pair, {})
-            prev.update(info, note="Outside session" if not S.in_window(int(now) % 1440, ses) else "Waiting for the next hourly close")
+            if not has_open: prev.update(info, note="Outside session" if not S.in_window(int(now) % 1440, ses) else "Waiting for the next hourly close")
             pairs_status[pair] = prev; continue
         try:
-            rows = fetch(pair); credits += 1
+            rows = fetch(pair); credits += 1; state["last_fetch"][pair] = now
         except Exception as e:
             pairs_status[pair] = dict(status.get("pairs", {}).get(pair, {}), **info, note=f"Data error: {e}"); log.append(f"{fmt(now)} {pair}: data error {e}"); continue
         rows = [r for r in rows if r[0] + 5 <= now + 0.05 and S.market_open(r[0])]
