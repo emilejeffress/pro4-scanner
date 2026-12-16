@@ -186,8 +186,10 @@ async function load(){
   const now = nowNY(), age = st.last_run ? Math.max(0, now - st.last_run) : null, day = DAYS[(Math.floor(now/1440) + 4) % 7];
   const seasonOn = BT.season ? BT.season.on : null;
   $("kick").textContent = `${day} ${fmt(now).slice(11)} NY` + (seasonOn === null ? "" : seasonOn ? " · SEASON ON" : " · SEASON OFF");
-  $("run").textContent = st.last_run ? `Last scan ${st.last_run_text.slice(11)} · ${Math.round(age)} min ago` : "No scans yet";
-  $("dot").className = "dot " + (age !== null && age < 90 ? "ok" : "bad");
+  const live = st.live && st.live.until >= now - 2;
+  $("run").textContent = live ? `Live · checking every minute · trades every ${st.live.follow_every} min` : st.last_run ? `Last scan ${st.last_run_text.slice(11)} · ${Math.round(age)} min ago` : "No scans yet";
+  $("dot").className = "dot " + (live || (age !== null && age < 90) ? "ok" : "bad");
+  $("scanBtn").style.display = live ? "none" : "";
   $("cred").textContent = `${st.credits_today ?? 0}/800 credits`;
   if(BT.season) $("seasonBox").innerHTML = `Season switch <b class="${BT.season.on ? "pos" : "neg"}">${BT.season.on ? "ON" : "OFF"}</b> · last 12 months ${BT.season.r12 >= 0 ? "+" : ""}${BT.season.r12}R (${esc(BT.season.as_of)})`;
   const rules = st.test_rules || {min_trades:15};
