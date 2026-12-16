@@ -56,8 +56,8 @@ def fetch_m5(pair, key, outputsize=5000):
 def push(title, body, kind, cfg):
     topic = os.environ.get("NTFY_TOPIC", "").strip()
     if not topic: return
-    headers = {"Title": title.encode("ascii", "ignore").decode(), "Priority": "high" if kind in ("BUY", "SELL") else "default",
-               "Tags": {"BUY": "green_circle", "SELL": "red_circle", "WARN": "warning"}.get(kind, "bell")}
+    headers = {"Title": title.encode("ascii", "ignore").decode(), "Priority": "high" if kind in ("BUY", "SELL", "LOCK") else "default",
+               "Tags": {"BUY": "green_circle", "SELL": "red_circle", "LOCK": "pencil2", "WARN": "warning"}.get(kind, "bell")}
     if cfg.get("dashboard_url"): headers["Click"] = cfg["dashboard_url"]
     try:
         urllib.request.urlopen(urllib.request.Request(f"https://ntfy.sh/{urllib.parse.quote(topic)}", data=body.encode(), headers=headers), timeout=15)
@@ -116,15 +116,21 @@ def run(now=None, fetch=None, notify=None, quiet=False):
                               usd=round(pips * pv * jr["lots"], 2))
             tag = tag or ("TEST " if tr.get("test") else "")
             notify(f"{tag}{pair} {tr['side']} closed: {why} ({pips:+.1f} pips, ${pips * pv * tr['lots']:+.2f})",
-                   f"Entry {tr['entry']:.{d}f} -> exit {px:.{d}f} at {fmt(bars['t'][k] + 5)} NY", "INFO" if pips > 0 else "WARN")
+                   f"Entry {tr['entry']:.{d}f} -> exit {px:.{d}f} at {fmt(bars['t'][k] + 5)} NY", "CLOSE")
             log.append(f"{fmt(now)} {pair}: {tag}closed {why} {pips:+.1f}p")
 
         def follow(tr):
             """Step a Connors paper trade through the new bars. True if it closed."""
             for k in range(n):
                 if bars["t"][k] < tr["next_t"]: continue
+                was_locked = tr.get("locked", False)
                 res = S.step_trade(tr, bars["h"][k], bars["l"][k], bars["c"][k], int(bars["t"][k]))
                 tr["next_t"] = int(bars["t"][k] + 5)
+                if tr.get("locked") and not was_locked and not (res and res[0] == "LOCK" and res[1] == bars["c"][k]):
+                    notify(f"MOVE STOP {pair} {tr['side']}: SL to {tr['sl']:.{d}f}",
+                           f"Lock reached at {fmt(bars['t'][k] + 5)} NY ({tr['lock_trig_px']:.{d}f}). Move the stop loss to {tr['sl']:.{d}f} to lock in profit.\n"
+                           + f"Entry {tr['entry']:.{d}f} · TP stays {tr['tp']:.{d}f}. The MT5 bot does this by itself; this is for trades you placed by hand.", "LOCK")
+                    log.append(f"{fmt(now)} {pair}: lock reached, move SL to {tr['sl']:.{d}f}")
                 if res:
                     close_out(tr, res[0], res[1], k, "" if tr is open_tr else "(extra) "); return True
             return False
