@@ -13,7 +13,12 @@
   "sl_pips": 35.6,
   "tp_pips": 11.8,
   "lots": 0.03,
-  "status": "OPEN"
+  "status": "LOCK",
+  "exit": 1.069711,
+  "exit_time": 29958200,
+  "pips": 5.5,
+  "R": 0.154,
+  "usd": 1.65
  },
  {
   "id": "29955480-EURJPY",
