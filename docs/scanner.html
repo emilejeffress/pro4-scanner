@@ -282,7 +282,7 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
 </div>
 <header class="hdr">
   <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 31,10 31,24 17,32 3,24 3,10" fill="none" stroke="#22d3ee" stroke-width="2"></polygon><path d="M10 21l5-6 4 3 5-7" fill="none" stroke="#a3e635" stroke-width="2"></path></svg>
-    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v4.3</small></h1></div>
+    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v4.6</small></h1></div>
   <div class="hdr-status">
     <span class="clock" id="clock">--</span>
     <span class="pill" id="seasonPill" title="Season switch">season: –</span>
@@ -403,7 +403,7 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
       <label>Period<select id="ft_range"><option value="276">All 23 years</option><option value="120" selected>Last 10 years</option><option value="60">Last 5 years</option><option value="36">Last 3 years</option></select></label>
       <label>Give up after (months)<input id="ft_max" type="number" step="1" value="18"></label>
       <label>Close losers after (test only)<select id="ftCut"><option value="live">Your setting</option><option value="0">Off (no limit)</option><option value="20">20 hours</option><option value="22">22 hours</option><option value="24">24 hours</option><option value="26">26 hours</option><option value="28">28 hours</option><option value="30">30 hours</option><option value="32">32 hours</option><option value="34">34 hours</option><option value="36">36 hours</option></select></label>
-      <label class="chk"><input id="ft_season" type="checkbox" checked> Season switch (skip trades while the last 12 months are negative)</label>
+      <label class="chk"><input id="ft_season" type="checkbox" checked> Season switch (skip trades while the last 6 months are negative)</label>
     </div>
     <div class="section">Phase 1 (target 10%)</div>
     <div class="form">
@@ -539,7 +539,7 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
     <div class="note"><b>How the backtest fills trades.</b> Entry is at the close of the signal bar, with your spread added on buys. TP and SL are checked against bid for buys and ask for sells, the way MT5 does it. If one bar touches both SL and TP, it counts as a loss. Breakeven moves the stop to entry plus spread once the trade reaches the trigger.</div>
     <div class="note"><b>The lock (v3 exits).</b> The target is the full move back to the 5-hour average. When price has covered 60% of that distance, the stop moves into profit at 55% of the distance, so the trade can't turn into a loss after that. In the trade list these show as <b>LOCK</b>. The MT5 bot moves the stop for you; if you trade by hand from the alerts, the alert tells you the exact prices.</div>
     <div class="note"><b>Built-in 10 years.</b> The 23/15/10/5/3-year backtests use Dukascopy hourly bid prices (2003 – Nov 2026) built into this file. Each hour is split into 5-minute steps (open → one extreme → the other → close). Checked against real 5-minute data: identical trades with the old exits, and within about 1R over 2 years with the lock.</div>
-    <div class="note"><b>Season switch.</b> The pill at the top shows the sum of the strategy's results over the last 12 months (from your last 10-year backtest). ON = the MT5 bot trades for real. OFF = the bot only paper-tracks signals until the 12-month total is positive again. Over 2004–2026 this kept the bot out of most of the 2017–2021 losing stretch.</div>
+    <div class="note"><b>Season switch.</b> The pill at the top shows the sum of the strategy's results over the last 6 months (from your last 10-year backtest). ON = the MT5 bot trades for real. OFF = the bot only paper-tracks signals until the 6-month total is positive again. On real 5-minute data 2016–2026 the 6-month switch beat the old 12-month one in both the losing years (−$80 vs −$267) and the good years (+$1,627 vs +$1,478).</div>
     <div class="note"><b>Reading the Lab.</b> <b>R</b> means profit or loss in units of the stop distance: +1R means you made what you risked. Avg R is your edge per trade. t-score measures how consistent that edge is; above about 2 means the result is unlikely to be luck. Because the Lab tests thousands of versions, a few will look good in-sample purely by chance. That's why <b>out-of-sample</b> is the column to trust. A version counts as <b>robust</b> only if it has a t-score of 2 or more in <i>both</i> halves, at least 30 out-of-sample trades, and an out-of-sample profit factor above 1.2. I calibrated that bar on purpose: on 8 sets of pure random price data, which has no edge by definition, nothing passed it. On synthetic data that really mean-reverts, most of the top versions passed. "~ lead" means positive on unseen data but not proven yet.</div>
     <div class="note"><b>Data feed vs. your broker.</b> Twelve Data is a composite feed, so a band touch here can miss at your broker by a fraction of a pip. Use the trade list to spot-check entries against your broker's chart, and set each pair's spread to what your broker actually charges.</div>
   </section>
@@ -587,27 +587,30 @@ const DEFAULTS = {
   // Connors V2 (re-tested on 24 months, Dec 2026). Pairs can override any of these with their own "cr" block.
   // Dec 2026 v3: target = full move back to the 5-hour average; once price is 60% of the way there, the stop
   // moves into profit at 55% of the way ("lock"). Jobs-report Fridays (1st Friday of the month) are skipped.
-  // Season switch: real trades only while the last 12 months of this setup's results are positive.
+  // Season switch: real trades only while the last 6 months of this setup's results are positive (v4.6; was 12).
+  // v4.6: sessions run to 19:00 NY, so the 18:00 close counts; the 16:00-18:00 rollover blackout still skips 16:00 and 17:00.
   // Dec 13 2026 (v4, re-tested on REAL 5-minute data 2016-2026): up to 3 trades per pair at once (maxOpen).
-  cr: {rsi:2.5, adx:25, ses:"07:00-16:00", stopAtr:3.0, tpMult:1.0, minTp:3, lockAt:0.6, lockPct:0.55, skipNFP:true, cutLosingH:30, maxOpen:3},
+  cr: {rsi:2.5, adx:25, ses:"07:00-19:00", stopAtr:3.0, tpMult:1.0, minTp:3, lockAt:0.6, lockPct:0.55, skipNFP:true, cutLosingH:30, maxOpen:3},
   // Brother's 4-hour fade (v4): his SETUP pattern on 4h candles that start 2am-11am NY, signal candle >= 1.25 x ATR(14, 4h).
   // Price above the day's open -> SELL LIMIT at the signal high; below -> BUY LIMIT at the signal low. Valid for the next 4h candle only.
   // Stop = 2 x candle height beyond the entry, target = 0.75 x the stop distance. One fade trade per pair at a time.
   fade: {on:true, lot:0.02, minAtr:1.25, stop:2.0, target:0.75, ses:"02:00-11:00"},
   pairs:{
     // Group A (6am start, no ADX filter, 4-ATR stop): the 4 pairs that held up in both halves of 24 months
-    "EUR/USD":{on:true, tp:10.0, sl:9.0,  atr:14, ses:"07:00-11:00", spread:1.0, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
-    "GBP/USD":{on:true, tp:12.5, sl:11.0, atr:14, ses:"07:00-11:00", spread:1.4, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
-    "USD/CHF":{on:true, tp:8.5,  sl:8.0,  atr:14, ses:"07:00-08:00", spread:1.6, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
-    "NZD/USD":{on:true, tp:10,   sl:9,    atr:14, ses:"07:00-11:00", spread:1.6, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},
-    "USD/JPY":{on:true, tp:6.5, sl:7.0, atr:14, ses:"07:00-11:00", spread:1.3, cr:{adx:0, ses:"06:00-16:00", stopAtr:4}},   // v4: added (real data 2016-2026)
+    "EUR/USD":{on:true, tp:10.0, sl:9.0,  atr:14, ses:"07:00-11:00", spread:1.0, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
+    "GBP/USD":{on:true, tp:12.5, sl:11.0, atr:14, ses:"07:00-11:00", spread:1.4, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
+    "USD/CHF":{on:true, tp:8.5,  sl:8.0,  atr:14, ses:"07:00-08:00", spread:1.6, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
+    "NZD/USD":{on:true, tp:10,   sl:9,    atr:14, ses:"07:00-11:00", spread:1.6, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
+    "USD/JPY":{on:true, tp:6.5, sl:7.0, atr:14, ses:"07:00-11:00", spread:1.3, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},   // v4: added (real data 2016-2026)
     // Group B (ADX > 25, 7am start, 3-ATR stop)
     "EUR/JPY":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6, cr:{rsi:5}},   // v4: RSI(2) < 5 / > 95
     "EUR/CHF":{on:true, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8},                // v4: Connors group B (the old TEST strategy is retired)
+    // Dec 16 2026 (v4.6): GBP/JPY OVERNIGHT only (18:00-06:00 NY closes), RSI 2.5, ADX > 25, 3-ATR stop. No 4h fade on it.
+    "GBP/JPY":{on:true, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:2.7, noFade:true, cr:{rsi:2.5, adx:25, stopAtr:3, ses:"18:00-06:00"}},
     // off: lost money on real 5-minute data 2022-2026
     "AUD/USD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.2},
     "USD/CAD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6},
-    "GBP/JPY":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:2.5},
+
     "EUR/GBP":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.4},
     "AUD/JPY":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8}
   }
@@ -1147,8 +1150,9 @@ function synthM5(h1){
   return out;
 }
 // Season switch: sum of R over the 12 months before time T (trades closed before T). ON when > 0.
+const SEASON_DAYS = 182.5;   // 6-month season switch (v4.6)
 function seasonAt(trades, T){
-  let r = 0, n = 0; for(const t of trades){ if(t.exitT <= T && t.exitT > T - 365*1440){ r += t.R; n++; } }
+  let r = 0, n = 0; for(const t of trades){ if(t.exitT <= T && t.exitT > T - SEASON_DAYS*1440){ r += t.R; n++; } }
   return {r, n, on: r > 0};
 }
 if(typeof module !== "undefined") Object.assign(module.exports, {aggregate, smaArr, buildConnors, evalConnors, makeConnorsTrade, runConnors, crKey, crLabel, crFor, crText, isNFPDay, synthM5, seasonAt});
@@ -1357,6 +1361,11 @@ function load(){
   if(S.pairsV === 8){   // one-time: v4 mix (Dec 13 2026, real 5-minute data 2016-2026)
     for(const p of ["USD/JPY","EUR/JPY","EUR/CHF"]){ const D = DEFAULTS.pairs[p], P = S.pairs[p]; P.on = true; delete P.strat; delete P.test; if(D.cr) P.cr = deep(D.cr); else delete P.cr; P.ses = D.ses; }
     S.cr.maxOpen = 3; S.fade = deep(DEFAULTS.fade); S.useFixed = true; S.fixedLot = 0.03; S.simLot = 0.03; S.perSignal = 1; S.pairsV = 9;
+  }
+  if(S.pairsV === 9){   // one-time: v4.6 (Dec 16 2026): 18:00 close, GBP/JPY overnight, 6-month season switch
+    S.cr.ses = DEFAULTS.cr.ses;
+    for(const p of ["EUR/USD","GBP/USD","USD/CHF","NZD/USD","USD/JPY","EUR/JPY","EUR/CHF","GBP/JPY"]){ const D = DEFAULTS.pairs[p]; S.pairs[p] = Object.assign(S.pairs[p] || {}, {on:true, spread:D.spread}); if(D.cr) S.pairs[p].cr = deep(D.cr); if(D.noFade) S.pairs[p].noFade = true; }
+    S.pairsV = 10;
   }
   state.S = S;
   state.active = saved.active || {};
@@ -1842,7 +1851,7 @@ async function runBacktest(){
     const F = feats[p];
     const from = Math.max(F.m5[0].t, cutoffs[p] ?? -Infinity), to = F.m5[F.m5.length-1].t;
     let trades = (isAlt(p) ? runAlt(F, SB) : isConnors() ? runConnors(F, SB) : runStrategy(F, SB.V, SB)).filter(tr => tr.t >= from);
-    if(isConnors() && !isAlt(p) && SB.fade && SB.fade.on) trades = trades.concat(runFade(F.m5, p, SB).filter(tr => tr.t >= from)).sort((a,b) => a.t - b.t);
+    if(isConnors() && !isAlt(p) && SB.fade && SB.fade.on && !SB.pairs[p].noFade) trades = trades.concat(runFade(F.m5, p, SB).filter(tr => tr.t >= from)).sort((a,b) => a.t - b.t);
     trades.forEach(t => t.pair = t.pair || p);
     const sum = summarize(trades, state.S, to - from);
     state.btCurves[p] = sum.curve; delete sum.curve;
@@ -1869,8 +1878,8 @@ function updateSeasonFromTrades(){
 function renderSeason(){
   const s = state.season, el = $("seasonPill"); if(!el) return;
   if(!s){ el.textContent = "season: –"; el.title = "Season switch: run a 10- or 23-year backtest to check it"; el.className = "pill"; return; }
-  el.textContent = `season ${s.on ? "ON" : "OFF"} · 12 mo ${sgn(s.r,1)}R`; el.className = "pill" + (s.on ? " on" : " err");
-  el.title = `Sum of the strategy's results over the 12 months to ${fmtDT(s.at).slice(0,10)} (${s.n} trades). ON = trade for real. OFF = the MT5 bot paper-trades until it turns positive.`;
+  el.textContent = `season ${s.on ? "ON" : "OFF"} · 6 mo ${sgn(s.r,1)}R`; el.className = "pill" + (s.on ? " on" : " err");
+  el.title = `Sum of the strategy's results over the 6 months to ${fmtDT(s.at).slice(0,10)} (${s.n} trades). ON = trade for real. OFF = the MT5 bot paper-trades until it turns positive.`;
 }
 const COLORS = {"EUR/USD":"#a78bfa","GBP/USD":"#a3e635","USD/CHF":"#fbbf24","USD/JPY":"#c084fc","AUD/USD":"#fb923c","NZD/USD":"#2dd4bf","USD/CAD":"#f87171","EUR/JPY":"#f472b6","GBP/JPY":"#e879f9","EUR/GBP":"#94a3b8","AUD/JPY":"#facc15","EUR/CHF":"#818cf8","ALL":"#22d3ee"};
 function renderBacktest(){
@@ -1905,11 +1914,11 @@ function renderYears(){
   const pairs = PAIRS.filter(p => T.some(t => t.pair === p)), Y = {};
   for(const t of T){ const y = fmtDT(t.t).slice(0,4); const o = (Y[y] ||= {n:0, w:0, r:0, sl:0, pp:{}}); o.n++; if(t.R > 0) o.w++; if(t.reason === "SL") o.sl++; o.r += t.R; o.pp[t.pair] = (o.pp[t.pair]||0) + t.R; }
   const ys = Object.keys(Y).sort();
-  const seasonTxt = y => { const T0 = Date.UTC(+y,0,1)/60000, first = Math.min(...main.map(t => t.t)); if(T0 - first < 360*1440) return "–"; const s = seasonAt(main, T0); return s.on ? '<span class="pos">ON</span>' : '<span class="neg">OFF</span>'; };
+  const seasonTxt = y => { const T0 = Date.UTC(+y,0,1)/60000, first = Math.min(...main.map(t => t.t)); if(T0 - first < 180*1440) return "–"; const s = seasonAt(main, T0); return s.on ? '<span class="pos">ON</span>' : '<span class="neg">OFF</span>'; };
   $("btYears").innerHTML = `<table><tr><th>Year</th><th>Trades</th><th>Win rate</th><th>SL</th><th>Total R</th><th>Season switch at Jan 1</th>${pairs.map(p => `<th><span style="color:${COLORS[p]}">●</span> ${p}</th>`).join("")}</tr>
     ${ys.map(y => { const o = Y[y]; return `<tr><td>${y}</td><td>${o.n}</td><td>${(o.w/o.n*100).toFixed(0)}%</td><td>${o.sl}</td><td class="${o.r>=0?"pos":"neg"}">${sgn(o.r,1)}</td><td>${seasonTxt(y)}</td>
       ${pairs.map(p => { const v = o.pp[p]; return v == null ? "<td>–</td>" : `<td class="${v>=0?"pos":"neg"}">${sgn(v,1)}</td>`; }).join("")}</tr>`; }).join("")}</table>
-    <div class="sub">Season switch: ON when the last 12 months of results were positive. The MT5 bot only trades real money while it's ON; when OFF it keeps paper-tracking until the 12-month total turns positive again.</div>`;
+    <div class="sub">Season switch: ON when the last 6 months of results were positive. The MT5 bot only trades real money while it's ON; when OFF it keeps paper-tracking until the 6-month total turns positive again.</div>`;
 }
 // ---------- equity chart: per-pair curves, tick boxes to hide pairs, crosshair with values at the trade number ----------
 state.chartHide = state.chartHide || {};
@@ -2158,7 +2167,7 @@ function fmgRun(B, plan, start){
   for(const p of B.pairs){ if(!B.warm[p]) continue;
     const m5 = synthM5(fmgBuild(B, p, plan)), C = buildConnors(m5, p, S);
     T = T.concat(runConnors(C, S).filter(t => t.t >= FMG_START && t.exitT <= end).map(t => ({...t, usd: t.pips * pipValueUSD(p, t.entry) * lot, lot})));
-    if(S.fade && S.fade.on) T = T.concat(runFade(m5, p, S).filter(t => t.t >= FMG_START && t.exitT <= end).map(t => ({...t, usd: t.pips * pipValueUSD(p, t.entry) * flot, lot:flot}))); }
+    if(S.fade && S.fade.on && !S.pairs[p].noFade) T = T.concat(runFade(m5, p, S).filter(t => t.t >= FMG_START && t.exitT <= end).map(t => ({...t, usd: t.pips * pipValueUSD(p, t.entry) * flot, lot:flot}))); }
   T.sort((a,b) => a.exitT - b.exitT);
   const U = fmgUnit(N), nb = Math.max(1, Math.round(N / U.w)), yr = new Array(nb).fill(0);
   let bal = start, peak = start, dd = 0, low = start, blown = null; const curve = [[FMG_START, start]];
@@ -2646,7 +2655,7 @@ async function scanPairConnors(pair, force){
     for(const b of closed){ if(b.t < a.nextT) continue; const ev = stepTrade(a.tr, b, S); a.nextT = b.t + 5;
       if(ev && ev.type === "CLOSE"){ alertAll(ev.R > 0 ? "INFO" : "WARN", `${pair} ${a.tr.side} (extra) closed: ${ev.reason} (${sgn(ev.pips,1)} pips)`, `Entry ${fmtP(pair,a.tr.entry)} → exit ${fmtP(pair,ev.exit)} at ${fmtDT(ev.t+5).slice(0,16)} NY`);
         journalClose(a.jid, ev); ex.splice(q, 1); break; } } }
-  if(S.fade && S.fade.on) fadeLive(pair, closed, now);
+  if(S.fade && S.fade.on && !P.noFade) fadeLive(pair, closed, now);
   persist();
   const sigBar = closed[iSig].t;
   if(e && (e.buyAll || e.sellAll) && state.lastSig[pair] !== sigBar){
@@ -2664,7 +2673,7 @@ async function scanPairConnors(pair, force){
 TP ${fmtP(pair,tr.tp)} (+${tr.tpP.toFixed(1)}p)   SL ${fmtP(pair,tr.sl)} (−${tr.slP.toFixed(1)}p)
 ${tr.lockSL != null ? `LOCK: when price reaches ${fmtP(pair,tr.lockTrigPx)}, move SL to ${fmtP(pair,tr.lockSL)} (locks +${(tr.lockBuf/pipOf(pair)).toFixed(1)}p). The MT5 bot does this for you.` : "Set both and leave it: no breakeven, no manual exit."}
 ${tr.cutH ? `TIME: if it's still below entry ${tr.cutH} hours after entry, close it (the MT5 bot does this).
-` : ""}Season: ${state.season ? (state.season.on ? `ON (last 12 months ${sgn(state.season.r,1)}R)` : `OFF (last 12 months ${sgn(state.season.r,1)}R): the bot is paper-only until it turns positive`) : "not checked yet"}
+` : ""}Season: ${state.season ? (state.season.on ? `ON (last 6 months ${sgn(state.season.r,1)}R)` : `OFF (last 6 months ${sgn(state.season.r,1)}R): the bot is paper-only until it turns positive`) : "not checked yet"}
 Lot ${ls.lots.toFixed(2)} → reward ≈ $${ls.reward.toFixed(2)} / risk ≈ $${ls.risk.toFixed(2)} (${ls.riskPct.toFixed(1)}% of balance${ls.minLot ? ", minimum lot, above your risk %" : ""})
 H1: RSI(2) ${e.rsi2.toFixed(1)} · ADX ${e.adx.toFixed(0)} · ${e.buyAll ? "above" : "below"} 200-hr avg · ATR ${e.atrPips.toFixed(1)}p
 Grade ${g.g}: ${g.text}`;
@@ -2915,7 +2924,7 @@ function renderAccountSimInner(){
       <div class="stat"><b>${money(low)}</b><span>lowest balance</span></div>
       <div class="stat"><b>${money(maxNeed)}</b><span>max margin used (1:${lev})</span></div>
     </div>
-    <div class="sub">Best month ${best[0]}: ${money(best[1])} · Worst month ${worst[0]}: ${money(worst[1])} · ${fmtDT(T[0].t).slice(0,10)} → ${fmtDT(T[T.length-1].exitT).slice(0,10)} · ${riskPct > 0 ? `${riskPct}% risk per trade (average lot ${(lotSum/T.length).toFixed(2)}${minLotN ? `, ${minLotN} trades forced up to the 0.01 minimum` : ""})` : `${fixLot.toFixed(2)} lot`}${S.simSeason ? ` · season switch on: ${skippedSeason} trades skipped while the last 12 months were negative` : ""}</div>
+    <div class="sub">Best month ${best[0]}: ${money(best[1])} · Worst month ${worst[0]}: ${money(worst[1])} · ${fmtDT(T[0].t).slice(0,10)} → ${fmtDT(T[T.length-1].exitT).slice(0,10)} · ${riskPct > 0 ? `${riskPct}% risk per trade (average lot ${(lotSum/T.length).toFixed(2)}${minLotN ? `, ${minLotN} trades forced up to the 0.01 minimum` : ""})` : `${fixLot.toFixed(2)} lot`}${S.simSeason ? ` · season switch on: ${skippedSeason} trades skipped while the last 6 months were negative` : ""}</div>
     <div class="sub" style="margin-top:4px">${Object.entries(perPair).map(([p,v]) => `${p}: ${v.n} trades ${v.usd>=0?"+":""}${money(v.usd)}`).join(" · ")}</div>
     ${warn.length ? `<div class="note" style="border-color:var(--warn)">${warn.join("<br>")}</div>` : ""}`;
 }

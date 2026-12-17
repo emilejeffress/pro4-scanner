@@ -144,13 +144,13 @@ nav.tabs button.active{color:var(--text)}nav.tabs button.active i{background:var
   </section>
 
   <section class="view" id="v-rules">
-    <div class="label"><span>Rules · v4</span></div>
+    <div class="label"><span>Rules · v4.6</span></div>
     <div class="rule"><h3 style="color:var(--buy)">CONNORS RSI-2 · HOURLY</h3><p>At an hourly close: <b>BUY</b> when price is above its 200-hour average and RSI(2) is below 2.5 (EUR/JPY: 5). <b>SELL</b> the mirror (above 97.5; EUR/JPY 95). Target = the full distance to the 5-hour average (skipped if under 3 pips). Stop = 4 × hourly ATR (Group B: 3 ×).</p></div>
-    <div class="rule"><h3 style="color:var(--buy)">GROUPS</h3><p><b>A</b> EUR/USD, GBP/USD, USD/CHF, NZD/USD, USD/JPY · 06:00–16:00 NY, no ADX filter.<br><b>B</b> EUR/JPY, EUR/CHF · 07:00–16:00 NY, ADX(14) above 25.</p></div>
+    <div class="rule"><h3 style="color:var(--buy)">GROUPS</h3><p><b>A</b> EUR/USD, GBP/USD, USD/CHF, NZD/USD, USD/JPY · closes 06:00–18:00 NY, no ADX filter.<br><b>B</b> EUR/JPY, EUR/CHF · closes 07:00–18:00 NY, ADX(14) above 25.<br><b>C</b> GBP/JPY overnight only · closes 18:00–05:00 NY, ADX above 25, RSI 2.5, stop 3 × ATR, no 4h fade.<br>The 16:00 and 17:00 closes are skipped for the 5pm rollover (wide spreads).</p></div>
     <div class="rule"><h3 style="color:var(--up)">LOCK · TIME · LIMITS</h3><p>Once price covers 60% of the way to the target, the stop moves to +55% (the MT5 bot does it). A trade still losing 30 hours after entry is closed. Up to 3 Connors trades per pair. The 1st Friday of the month (US jobs report) is skipped.</p></div>
     <div class="rule"><h3 style="color:var(--vio)">4H FADE (0.02 LOT)</h3><p>Outside close + rejection on the 05:00 or 09:00 NY 4h candle, with a range of at least 1.25 × ATR(14, 4h). Above the 17:00 daily open: SELL LIMIT at its high; below: BUY LIMIT at its low. Valid for the next 4h candle only. Stop = 2 × the range, target = 0.75 × the stop. One per pair.</p></div>
-    <div class="rule"><h3 style="color:var(--up)">SEASON SWITCH</h3><p>The MT5 bot places real orders only while the last 12 months of all trades add up positive; otherwise everything stays on paper.</p></div>
-    <div class="rule"><h3 style="color:var(--muted)">EXPECTATIONS</h3><p>Real 5-minute data, Jan 2022 – Nov 2026, Connors 0.03 + fade 0.02 with the season switch: about 5.6 trades a week, ~81% wins, +$1,183, worst drop $109. 2016–2021 lost money, which is what the season switch is for.</p></div>
+    <div class="rule"><h3 style="color:var(--up)">SEASON SWITCH</h3><p>The MT5 bot places real orders only while the last <b>6 months</b> of all trades add up positive; otherwise everything stays on paper. (6 months beat 12 in both the losing years 2016–2021 and the good years since 2022.)</p></div>
+    <div class="rule"><h3 style="color:var(--muted)">EXPECTATIONS</h3><p>Real 5-minute data, Mar 2022 – Nov 2026, Connors 0.03 + fade 0.02 with the 6-month season switch: about 6 trades a week, ~83% wins, about +$1,630, worst drop $112. 2016–Feb 2022 with the switch: −$80 (without it: −$1,666).</p></div>
   </section>
 </div>
 <nav class="tabs" aria-label="Sections">
@@ -191,7 +191,7 @@ async function load(){
   $("dot").className = "dot " + (live || (age !== null && age < 90) ? "ok" : "bad");
   $("scanBtn").style.display = live ? "none" : "";
   $("cred").textContent = `${st.credits_today ?? 0}/800 credits`;
-  if(BT.season) $("seasonBox").innerHTML = `Season switch <b class="${BT.season.on ? "pos" : "neg"}">${BT.season.on ? "ON" : "OFF"}</b> · last 12 months ${BT.season.r12 >= 0 ? "+" : ""}${BT.season.r12}R (${esc(BT.season.as_of)})`;
+  if(BT.season){ const sr = BT.season.r ?? BT.season.r12, sm = BT.season.months || 12; $("seasonBox").innerHTML = `Season switch <b class="${BT.season.on ? "pos" : "neg"}">${BT.season.on ? "ON" : "OFF"}</b> · last ${sm} months ${sr >= 0 ? "+" : ""}${sr}R (${esc(BT.season.as_of)})`; }
   const rules = st.test_rules || {min_trades:15};
   // header totals: paper P/L closed today + open count
   const today = fmt(now).slice(0,10), closed = J.filter(j => ["TP","SL","TIME","LOCK"].includes(j.status) || (j.exit_time && j.status !== "OPEN"));
@@ -208,7 +208,7 @@ async function load(){
       <div class="lv">${lvBtn(t.entry.toFixed(d), "entry")}${lvBtn(t.tp.toFixed(d), "TP +" + t.tp_pips + "p", "pos")}${lvBtn(t.sl.toFixed(d), "SL −" + t.sl_pips + "p", "neg")}</div>
       ${t.pending ? `<div class="t3">Valid until ${fmt(t.valid_until).slice(11)} NY, then cancel (the MT5 bot does it).</div>` : t.lock_sl ? `<div class="t3">Lock at ${(+t.lock_trig_px).toFixed(d)} → stop ${(+t.lock_sl).toFixed(d)}${t.locked ? " · LOCKED" : ""}</div>` : ""}
     </div>`; }).join("")
-    : `<div class="empty">No open trades. Connors signals come at hourly closes, 06:00–16:00 NY (EUR/JPY and EUR/CHF from 07:00); 4h fade orders at 09:00 and 13:00 NY.</div>`;
+    : `<div class="empty">No open trades. Connors signals come at hourly closes 06:00–18:00 NY (EUR/JPY and EUR/CHF from 07:00; 16:00 and 17:00 skipped), GBP/JPY overnight 18:00–05:00; 4h fade orders at 09:00 and 13:00 NY.</div>`;
   // pair cards
   const openPairs = new Set(op.filter(t => !t.fade).map(t => t.pair));
   const fadePairs = new Set(op.filter(t => t.fade).map(t => t.pair));
