@@ -176,7 +176,7 @@ def run(now=None, fetch=None, notify=None, quiet=False, follow_every=0):
                 else:
                     res = S.fade_step(fd, bars["h"][k], bars["l"][k], spr_px)
                     if res: close_out(fd, res[0], res[1], k, "4h fade "); fd = None; break
-        if fc.get("on"):
+        if fc.get("on") and pc.get("fade", True):
             FD = S.build_fade(bars, pair); H = FD["H"]; i4 = len(H) - 1
             while i4 >= 0 and H[i4]["t"] + 240 > now: i4 -= 1          # last COMPLETE 4h candle
             o = S.fade_order(FD, i4, fc) if i4 >= 16 else None

@@ -5,6 +5,8 @@ Started by GitHub Actions (see .github/workflows/scan.yml).
     the hourly close right after it happens, and open trades / 4h fade orders every 3 minutes.
     GitHub stops a job after 6 hours, so it hands over to the next queued run after about 5.5 hours.
   * Outside the session, or when another copy is already live, it does one scan (or nothing) and exits.
+v4.6: live all trading week (Sun 17:55 - Fri 17:10 NY) for the GBP/JPY overnight strategy; open trades are followed
+every 3 minutes by day and every 10 minutes overnight.
 Results are pushed to the repo right away when something happens, else every 8 minutes
 (GitHub Pages rebuilds the phone page on each push and allows about 10 builds an hour).
 """
@@ -15,7 +17,8 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import scan  # noqa: E402
 
-FOLLOW_EVERY = 3          # minutes between checks of open trades and fade orders
+FOLLOW_EVERY = 3          # minutes between checks of open trades and fade orders (day session)
+FOLLOW_NIGHT = 10         # overnight (17:10-05:55 NY): open trades every 10 minutes, to save data credits
 PUSH_EVERY = 8 * 60       # seconds between routine saves to the repo
 MAX_RUN = 5.5 * 3600      # hand over before GitHub's 6-hour job limit
 STATUS = os.path.join(ROOT, "docs", "data", "status.json")
@@ -26,6 +29,16 @@ def ny_now():
 
 
 def in_session(d=None):
+    """Live all trading week: Sunday 17:55 NY to Friday 17:10 NY (v4.6 adds GBP/JPY overnight)."""
+    d = d or ny_now()
+    m, wd = d.hour * 60 + d.minute, d.weekday()          # Monday = 0 ... Sunday = 6
+    if wd == 5: return False                              # Saturday
+    if wd == 6: return m >= 17 * 60 + 55                  # Sunday evening open
+    if wd == 4: return m < 17 * 60 + 10                   # Friday until the close
+    return True
+
+
+def day_session(d=None):
     d = d or ny_now()
     m = d.hour * 60 + d.minute
     return d.weekday() < 5 and 5 * 60 + 55 <= m < 17 * 60 + 10
@@ -106,14 +119,14 @@ def main():
         print("A live copy is already checking every minute; nothing to do.")
         return
     if not in_session():
-        scan.run(fetch=fetch)
-        save(f"scan {stamp()}")
+        if manual: scan.run(fetch=fetch); save(f"scan {stamp()}")   # weekend: only when you press Scan now
+        else: print("Market closed (weekend): nothing to do.")
         return
-    print("Live mode: checking every minute until 17:10 NY")
+    print("Live mode: checking every minute (open trades every 3 min by day, 10 min overnight)")
     mark_live(scan.now_ny_minutes() + PUSH_EVERY / 60 + 3); save(f"live start {stamp()}")   # claim it, so no second copy starts
     last_push = 0
     while in_session() and time.time() - start < MAX_RUN:
-        log = scan.run(fetch=fetch, follow_every=0 if manual else FOLLOW_EVERY)
+        log = scan.run(fetch=fetch, follow_every=0 if manual else (FOLLOW_EVERY if day_session() else FOLLOW_NIGHT))
         manual = False; os.environ.pop("FORCE_SCAN", None)
         mark_live(scan.now_ny_minutes() + PUSH_EVERY / 60 + 3)   # still valid until after the next save
         if log or time.time() - last_push >= PUSH_EVERY:
