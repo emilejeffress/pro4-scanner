@@ -282,7 +282,7 @@ details.howto>.note{margin:0;border:0;border-top:1px solid var(--line);border-ra
 </div>
 <header class="hdr">
   <div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><polygon points="17,2 31,10 31,24 17,32 3,24 3,10" fill="none" stroke="#22d3ee" stroke-width="2"></polygon><path d="M10 21l5-6 4 3 5-7" fill="none" stroke="#a3e635" stroke-width="2"></path></svg>
-    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v4.6</small></h1></div>
+    <h1>PRO4 <small id="buildTag" title="Which version of the scanner this is">Connors RSI-2 · v4.6.2</small></h1></div>
   <div class="hdr-status">
     <span class="clock" id="clock">--</span>
     <span class="pill" id="seasonPill" title="Season switch">season: –</span>
@@ -597,19 +597,19 @@ const DEFAULTS = {
   fade: {on:true, lot:0.02, minAtr:1.25, stop:2.0, target:0.75, ses:"02:00-11:00"},
   pairs:{
     // Group A (6am start, no ADX filter, 4-ATR stop): the 4 pairs that held up in both halves of 24 months
-    "EUR/USD":{on:true, tp:10.0, sl:9.0,  atr:14, ses:"07:00-11:00", spread:1.0, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
-    "GBP/USD":{on:true, tp:12.5, sl:11.0, atr:14, ses:"07:00-11:00", spread:1.4, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
-    "USD/CHF":{on:true, tp:8.5,  sl:8.0,  atr:14, ses:"07:00-08:00", spread:1.6, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
-    "NZD/USD":{on:true, tp:10,   sl:9,    atr:14, ses:"07:00-11:00", spread:1.6, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
-    "USD/JPY":{on:true, tp:6.5, sl:7.0, atr:14, ses:"07:00-11:00", spread:1.3, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},   // v4: added (real data 2016-2026)
+    "EUR/USD":{on:true, tp:10.0, sl:9.0,  atr:14, ses:"07:00-11:00", spread:0.4, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
+    "GBP/USD":{on:true, tp:12.5, sl:11.0, atr:14, ses:"07:00-11:00", spread:0.4, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
+    "USD/CHF":{on:true, tp:8.5,  sl:8.0,  atr:14, ses:"07:00-08:00", spread:0.5, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
+    "NZD/USD":{on:true, tp:10,   sl:9,    atr:14, ses:"07:00-11:00", spread:0.4, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},
+    "USD/JPY":{on:true, tp:6.5, sl:7.0, atr:14, ses:"07:00-11:00", spread:0.5, cr:{adx:0, ses:"06:00-19:00", stopAtr:4}},   // v4: added (real data 2016-2026)
     // Group B (ADX > 25, 7am start, 3-ATR stop)
-    "EUR/JPY":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6, cr:{rsi:5}},   // v4: RSI(2) < 5 / > 95
-    "EUR/CHF":{on:true, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8},                // v4: Connors group B (the old TEST strategy is retired)
+    "EUR/JPY":{on:true,  tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:0.5, cr:{rsi:5}},   // v4: RSI(2) < 5 / > 95
+    "EUR/CHF":{on:true, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:0.5},                // v4: Connors group B (the old TEST strategy is retired)
     // Dec 16 2026 (v4.6): GBP/JPY OVERNIGHT only (18:00-06:00 NY closes), RSI 2.5, ADX > 25, 3-ATR stop. No 4h fade on it.
     "GBP/JPY":{on:true, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:2.7, noFade:true, cr:{rsi:2.5, adx:25, stopAtr:3, ses:"18:00-06:00"}},
     // off: lost money on real 5-minute data 2022-2026
-    "AUD/USD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.2},
-    "USD/CAD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.6},
+    "AUD/USD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:0.3},
+    "USD/CAD":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:0.4},
 
     "EUR/GBP":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.4},
     "AUD/JPY":{on:false, tp:10, sl:9, atr:14, ses:"07:00-11:00", spread:1.8}
@@ -1367,6 +1367,7 @@ function load(){
     for(const p of ["EUR/USD","GBP/USD","USD/CHF","NZD/USD","USD/JPY","EUR/JPY","EUR/CHF","GBP/JPY"]){ const D = DEFAULTS.pairs[p]; S.pairs[p] = Object.assign(S.pairs[p] || {}, {on:true, spread:D.spread}); if(D.cr) S.pairs[p].cr = deep(D.cr); if(D.noFade) S.pairs[p].noFade = true; }
     S.pairsV = 10;
   }
+  if(S.pairsV === 10){ for(const p of Object.keys(DEFAULTS.pairs)) if(S.pairs[p]) S.pairs[p].spread = DEFAULTS.pairs[p].spread; S.pairsV = 11; }   // one-time: live Hugo's Way spreads (Dec 17 2026)
   state.S = S;
   state.active = saved.active || {};
   state.extra = saved.extra || {};          // 2nd and 3rd Connors trades per pair
@@ -2655,7 +2656,7 @@ async function scanPairConnors(pair, force){
     for(const b of closed){ if(b.t < a.nextT) continue; const ev = stepTrade(a.tr, b, S); a.nextT = b.t + 5;
       if(ev && ev.type === "CLOSE"){ alertAll(ev.R > 0 ? "INFO" : "WARN", `${pair} ${a.tr.side} (extra) closed: ${ev.reason} (${sgn(ev.pips,1)} pips)`, `Entry ${fmtP(pair,a.tr.entry)} → exit ${fmtP(pair,ev.exit)} at ${fmtDT(ev.t+5).slice(0,16)} NY`);
         journalClose(a.jid, ev); ex.splice(q, 1); break; } } }
-  if(S.fade && S.fade.on && !P.noFade) fadeLive(pair, closed, now);
+  if(S.fade && S.fade.on && !(S.pairs[pair] || {}).noFade) fadeLive(pair, closed, now);
   persist();
   const sigBar = closed[iSig].t;
   if(e && (e.buyAll || e.sellAll) && state.lastSig[pair] !== sigBar){
