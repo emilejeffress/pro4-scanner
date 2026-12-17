@@ -2,12 +2,9 @@ name: PRO4 scanner
 
 on:
   schedule:
-    # Starts the live scanner for the New York session (it then checks every minute by itself).
-    # Every 15 minutes, Mon-Fri 09:00-22:45 UTC, which covers 05:55-17:10 NY in summer and winter time;
-    # a run that finds the live scanner already going stops after a few seconds.
-    - cron: "*/15 9-22 * * 1-5"
-    # Once an hour the rest of the week, only does work when a paper trade is still open
-    - cron: "8 0-8,23 * * 0-5"
+    # Keeps the live scanner running all trading week (Sun 17:55 - Fri 17:10 New York). Every 15 minutes a short
+    # run checks it is alive; if it is, that run stops after a few seconds. Weekends: nothing happens.
+    - cron: "*/15 * * * 0-5"
   workflow_dispatch:
     inputs:
       handover:
