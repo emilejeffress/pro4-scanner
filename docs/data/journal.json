@@ -1,5 +1,21 @@
 [
  {
+  "id": "29969700-USDCHF",
+  "pair": "USD/CHF",
+  "side": "SELL",
+  "strategy": "Connors RSI-2 (H1)",
+  "test": false,
+  "signal_time": 29969700,
+  "opened_time": 29969700,
+  "entry": 0.86451,
+  "sl": 0.8698,
+  "tp": 0.86359,
+  "sl_pips": 52.9,
+  "tp_pips": 9.2,
+  "lots": 0.03,
+  "status": "OPEN"
+ },
+ {
   "id": "29958120-EURUSD",
   "pair": "EUR/USD",
   "side": "SELL",
