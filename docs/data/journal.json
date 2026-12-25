@@ -13,7 +13,12 @@
   "sl_pips": 52.9,
   "tp_pips": 9.2,
   "lots": 0.03,
-  "status": "OPEN"
+  "status": "TP",
+  "exit": 0.86359,
+  "exit_time": 29969705,
+  "pips": 8.3,
+  "R": 0.158,
+  "usd": 2.9
  },
  {
   "id": "29958120-EURUSD",
