@@ -1,5 +1,21 @@
 [
  {
+  "id": "29975700-USDJPY",
+  "pair": "USD/JPY",
+  "side": "BUY",
+  "strategy": "Connors RSI-2 (H1)",
+  "test": false,
+  "signal_time": 29975700,
+  "opened_time": 29975700,
+  "entry": 162.63798,
+  "sl": 162.21298,
+  "tp": 162.72998,
+  "sl_pips": 42.5,
+  "tp_pips": 9.2,
+  "lots": 0.03,
+  "status": "OPEN"
+ },
+ {
   "id": "29969700-USDCHF",
   "pair": "USD/CHF",
   "side": "SELL",
