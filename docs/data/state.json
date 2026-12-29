@@ -9,44 +9,16 @@
   "EUR/CHF": 29975700,
   "GBP/JPY": 29975340
  },
- "open": {
-  "USD/JPY": {
-   "pair": "USD/JPY",
-   "side": "BUY",
-   "strategy": "connors",
-   "signal_time": 29975700,
-   "opened_time": 29975700,
-   "entry": 162.63798,
-   "sl": 162.21298,
-   "tp": 162.72998,
-   "sl_pips": 42.5,
-   "tp_pips": 9.2,
-   "spread": 0.005,
-   "comm_pips": 1.6263298,
-   "hold_bars": null,
-   "stepped": 0,
-   "status": "OPEN",
-   "cut_h": 30.0,
-   "lock_trig": 5.52,
-   "lock_buf": 0.0506,
-   "locked": false,
-   "lock_trig_px": 162.69318,
-   "lock_sl": 162.68858,
-   "id": "29975700-USDJPY",
-   "next_t": 29975725,
-   "lots": 0.03,
-   "test": false
-  }
- },
+ "open": {},
  "credits": {
-  "2026-12-29": 55
+  "2026-12-29": 58
  },
  "test_state": {},
  "rates": {
   "EUR": 1.06625,
   "GBP": 1.27777,
   "CHF": 1.1545744238673625,
-  "JPY": 0.006148625308799335
+  "JPY": 0.00614730315351734
  },
  "extra": {
   "EUR/USD": [],
@@ -67,7 +39,7 @@
   "NZD/USD": 29975700.333333332,
   "EUR/JPY": 29975700.333333332,
   "EUR/CHF": 29975700.333333332,
-  "USD/JPY": 29975727.333333332,
+  "USD/JPY": 29975736.333333332,
   "GBP/JPY": 29975340.333333332
  }
 }
