@@ -1,5 +1,21 @@
 [
  {
+  "id": "29978220-USDCHF-fade",
+  "pair": "USD/CHF",
+  "side": "SELL",
+  "strategy": "4h fade",
+  "test": false,
+  "signal_time": 29978220,
+  "opened_time": 29978570,
+  "entry": 0.87237,
+  "sl": 0.8779499999999999,
+  "tp": 0.868185,
+  "sl_pips": 55.8,
+  "tp_pips": 41.8,
+  "lots": 0.02,
+  "status": "OPEN"
+ },
+ {
   "id": "29975700-USDJPY",
   "pair": "USD/JPY",
   "side": "BUY",

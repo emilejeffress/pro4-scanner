@@ -11,13 +11,13 @@
  },
  "open": {},
  "credits": {
-  "2026-12-31": 74
+  "2026-12-31": 77
  },
  "test_state": {},
  "rates": {
   "EUR": 1.05753,
   "GBP": 1.27018,
-  "CHF": 1.14639458901754,
+  "CHF": 1.146131805157593,
   "JPY": 0.006142929129210924
  },
  "extra": {
@@ -43,13 +43,14 @@
    "valid_until": 29978700,
    "signal_time": 29978220,
    "id": "29978220-USDCHF-fade",
-   "status": "PENDING",
-   "next_t": 29978565,
+   "status": "OPEN",
+   "next_t": 29978575,
    "lots": 0.02,
    "comm_pips": 0.87237,
    "spread": 5e-05,
    "fade": true,
-   "pending": true
+   "pending": false,
+   "opened_time": 29978570
   }
  },
  "fade_sig": {
@@ -58,7 +59,7 @@
  "last_fetch": {
   "EUR/USD": 29978520.333333332,
   "GBP/USD": 29978520.333333332,
-  "USD/CHF": 29978568.333333332,
+  "USD/CHF": 29978577.333333332,
   "NZD/USD": 29978520.333333332,
   "EUR/JPY": 29978520.333333332,
   "EUR/CHF": 29978520.333333332,
